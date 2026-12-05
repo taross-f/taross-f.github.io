@@ -2,23 +2,24 @@
 layout: default
 ---
 
-<article class="post">
-  <h1>{{ page.title }}</h1>
-  <div class="meta">
-    <div class="tag">
-      {% for tag in page.tags %}
-      <a href="/tags.html#tag_{{ tag }}">{{ tag }}</a>
-      {% endfor %}
-    </div>
-    <div class="date">
-      {{ page.date | date: "Posted on %Y.%m.%d" }}
-    </div>
-  </div>
+<article class="article">
+  <header class="article__header">
+    <p class="article__date"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time> <span class="arrow" aria-hidden="true">=&gt;</span></p>
+    <h1 class="article__title">{{ page.title }}</h1>
+    {% if page.tags.size > 0 %}
+    <ul class="entry-row__tags" aria-label="タグ">
+      {% for tag in page.tags %}<li><a href="{{ site.baseurl }}/tags/#tag_{{ tag }}">{{ tag }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </header>
+
   <div class="entry">
-    {% include share_bar.html %}
     {{ content }}
-    {% include share_bar.html %}
   </div>
+
+  <footer class="article__footer">
+    {% include share_bar.html %}
+  </footer>
 
   {% include disqus.html %} {% include related_posts.html %}
 </article>
