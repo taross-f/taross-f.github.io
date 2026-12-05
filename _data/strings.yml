@@ -9,7 +9,7 @@ ja:
     tags: "Tags"
   hero:
     title: "T=>"
-    subtitle: "フロントエンド、インフラ、ツール開発まで。気になったことを記録した技術ブログです。"
+    subtitle: "仕事のこと、作ったもの、暮らしのこと。2017年から書きためているメモです。"
     cta: "最新の投稿を読む"
   common:
     clear: "クリア"
@@ -449,7 +449,7 @@ en:
     tags: "Tags"
   hero:
     title: "T=>"
-    subtitle: "Frontend, infrastructure, and tools — a personal log of things worth remembering."
+    subtitle: "Notes on work, things I built, and everyday life, written since 2017."
     cta: "Read the latest posts"
   common:
     clear: "Clear"

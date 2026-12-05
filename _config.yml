@@ -94,3 +94,11 @@ exclude:
   - .github/
   - node_modules/
   - teirei-kaigi/
+
+# 記事の既定レイアウト（GitHub Pages では暗黙に補われるが、ローカルビルドでも同じになるよう明示）
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
