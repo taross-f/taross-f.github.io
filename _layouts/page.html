@@ -3,7 +3,7 @@ layout: default
 ---
 
 <article class="page">
-  {% assign tool_pages = "character-counter,base64-tool,json-formatter,jwt-analyzer,css-compressor,uuid-generator,color-palette,qr-generator,quote-generator" | split: "," %}
+  {% assign tool_pages = "character-counter,base64-tool,json-formatter,jwt-analyzer,css-compressor,uuid-generator,color-palette,qr-generator,quote-generator,unicode-converter,url-encoder,pfx-pem-converter,ogp-checker,timestamp-converter" | split: "," %}
   {% assign is_tool_page = false %}
   {% for tool in tool_pages %}
     {% if page.url contains tool %}

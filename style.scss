@@ -8,6 +8,30 @@
 /* BASE */
 /********/
 
+// ページ内の <style>（ツールページなど）から同じ色を参照するための変数
+:root {
+  --ink: #{$ink};
+  --pencil: #{$pencil};
+  --rule: #{$rule};
+  --paper: #{$paper};
+  --paper-tint: #{$paper-tint};
+  --blue: #{$blue};
+  --blue-deep: #{$blue-deep};
+  --blue-tint: #{$blue-tint};
+  --marker: #{$marker};
+  --code-bg: #{$code-bg};
+  --ok: #{$ok};
+  --ok-tint: #{$ok-tint};
+  --ok-rule: #{$ok-rule};
+  --ng: #{$ng};
+  --ng-tint: #{$ng-tint};
+  --ng-rule: #{$ng-rule};
+  --warn: #{$warn};
+  --warn-tint: #{$warn-tint};
+  --warn-strong: #{$marker};
+  --font-mono: #{$font-mono};
+}
+
 html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
@@ -986,5 +1010,7 @@ iframe {
   }
 }
 
+@import "profile";
+@import "tools";
 @import "svg-icons";
 @import "highlights";

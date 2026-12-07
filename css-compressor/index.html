@@ -7,7 +7,7 @@ permalink: /css-compressor/
 
 <div class="css-compressor">
   <div class="tool-section">
-    <h3 data-i18n="apps.css_compressor.input_section">📝 CSS入力</h3>
+    <h3 data-i18n="apps.css_compressor.input_section">CSS入力</h3>
     <textarea id="cssInput" data-i18n-placeholder="apps.css_compressor.input_placeholder" placeholder="圧縮するCSSコードを入力してください...
 
 例:
@@ -29,7 +29,7 @@ body {
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.css_compressor.options_section">⚙️ 圧縮オプション</h3>
+    <h3 data-i18n="apps.css_compressor.options_section">圧縮オプション</h3>
     <div class="options-grid">
       <div class="option-item">
         <label for="compressionLevel" data-i18n="apps.css_compressor.compression_level">圧縮レベル:</label>
@@ -57,7 +57,7 @@ body {
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.css_compressor.stats_section">📊 圧縮統計</h3>
+    <h3 data-i18n="apps.css_compressor.stats_section">圧縮統計</h3>
     <div class="stats-grid">
       <div class="stat-item">
         <span class="stat-label" data-i18n="apps.css_compressor.original_size">元のサイズ</span>
@@ -79,7 +79,7 @@ body {
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.css_compressor.output_section">📋 圧縮結果</h3>
+    <h3 data-i18n="apps.css_compressor.output_section">圧縮結果</h3>
     <textarea id="cssOutput" data-i18n-placeholder="apps.css_compressor.output_placeholder" placeholder="圧縮されたCSSがここに表示されます..." rows="15" readonly></textarea>
     <div class="button-group">
       <button id="copyResultBtn" class="btn" data-i18n="common.copy_result">結果をコピー</button>
@@ -89,7 +89,7 @@ body {
   </div>
   
   <div class="info-section">
-    <h4 data-i18n="apps.css_compressor.info_title">💡 CSS圧縮について</h4>
+    <h4 data-i18n="apps.css_compressor.info_title">CSS圧縮について</h4>
     <p data-i18n="apps.css_compressor.info_description">CSS圧縮は、スタイルシートのファイルサイズを小さくしてWebサイトの読み込み速度を向上させる技術です。</p>
     <div class="css-info">
       <p><strong data-i18n="apps.css_compressor.compression_content">圧縮内容:</strong></p>
@@ -360,74 +360,6 @@ if (document.readyState === 'loading') {
   margin: 0;
 }
 
-.tool-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-
-.tool-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
-}
-
-.tool-section textarea {
-  width: 100%;
-  padding: 12px;
-  border: 2px solid #ddd;
-  border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 14px;
-  line-height: 1.5;
-  resize: vertical;
-  box-sizing: border-box;
-  margin-bottom: 15px;
-}
-
-.tool-section textarea:focus {
-  outline: none;
-  border-color: #007acc;
-}
-
-.tool-section textarea[readonly] {
-  background-color: #f8f9fa;
-  color: #333;
-}
-
-.button-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.btn {
-  padding: 12px 24px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s ease;
-}
-
-.btn-primary {
-  background: #007acc;
-}
-
-.btn:hover {
-  opacity: 0.8;
-}
-
-.btn:active {
-  transform: translateY(1px);
-}
-
 .options-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -438,14 +370,14 @@ if (document.readyState === 'loading') {
 .option-item label {
   display: block;
   font-weight: 600;
-  color: #555;
+  color: var(--pencil);
   margin-bottom: 5px;
 }
 
 .option-item select {
   width: 100%;
   padding: 8px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
   font-size: 14px;
   background: white;
@@ -453,54 +385,6 @@ if (document.readyState === 'loading') {
 
 .option-item input[type="checkbox"] {
   margin-right: 8px;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 15px;
-}
-
-.stat-item {
-  background: white;
-  padding: 15px;
-  border-radius: 6px;
-  border: 1px solid #ddd;
-  text-align: center;
-  transition: background-color 0.2s ease;
-}
-
-.stat-item:hover {
-  background: #f8f9fa;
-}
-
-.stat-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: #666;
-  margin-bottom: 5px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.stat-value {
-  display: block;
-  font-size: 20px;
-  font-weight: bold;
-  color: #333;
-}
-
-.info-section {
-  background: #e7f3ff;
-  padding: 20px;
-  border-radius: 8px;
-  border-left: 4px solid #007acc;
-}
-
-.info-section h4 {
-  margin-top: 0;
-  color: #333;
 }
 
 .css-info ul {
@@ -512,34 +396,10 @@ if (document.readyState === 'loading') {
   margin: 5px 0;
 }
 
-.success {
-  color: #155724;
-  background: #d4edda;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-.error {
-  color: #721c24;
-  background: #f8d7da;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
 @media (max-width: 768px) {
-  .options-grid,
-  .stats-grid {
-    grid-template-columns: 1fr;
+  .options-grid {
+  grid-template-columns: 1fr;
   }
-  
-  .button-group {
-    flex-direction: column;
-  }
-  
-  .btn {
-    width: 100%;
-  }
+
 }
 </style>

@@ -1,1417 +1,190 @@
 ---
-layout: page
+layout: default
 title: Profile
 permalink: /about/
 ---
 
-<div class="profile-page">
-  <!-- Hero Section -->
-  <div class="hero-section">
-    <div class="hero-background">
-      <div class="floating-shapes">
-        <div class="shape shape-1"></div>
-        <div class="shape shape-2"></div>
-        <div class="shape shape-3"></div>
-      </div>
+<article class="profile">
+  <header class="profile__header">
+    <img class="profile__photo" src="/images/icon.jpeg" alt="古屋太郎の写真" width="128" height="128" />
+    <div class="profile__id">
+      <h1 class="profile__name">古屋 太郎</h1>
+      <p class="profile__roman" lang="en">Furuya Taro</p>
+      <p class="profile__lead">埼玉県在住、3児の父。2009年に SI でキャリアを始め、ソーシャルゲーム開発、テレビ視聴データのスタートアップを経て、いまは PKSHA Technology で AI SaaS プロダクトを作っています。</p>
+      <ul class="profile__links">
+        <li><a href="https://x.com/taross__f" rel="me"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X</a></li>
+        <li><a href="https://github.com/taross-f" rel="me"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/taro-furuya" rel="me"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a></li>
+        <li><a href="https://www.facebook.com/taross.f/" rel="me"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Facebook</a></li>
+      </ul>
     </div>
-    <div class="qr-code-container">
-      <canvas id="qr-code"></canvas>
-      <div class="qr-label">blog.taross-f.dev/about/</div>
-    </div>
-    <div class="hero-content">
-      <div class="profile-avatar">
-        <div class="avatar-ring"></div>
-        <img src="/images/icon.jpeg" alt="古屋太郎" class="avatar-image" />
-      </div>
-      <h1 class="hero-title">古屋 太郎</h1>
-      <p class="hero-subtitle">Furuya Taro</p>
-      <div class="hero-badges">
-        <span class="badge badge-location">📍 埼玉県在住</span>
-        <span class="badge badge-family">👨‍👩‍👧‍👦 3児の父</span>
-        <span class="badge badge-company">🏢 PKSHA Technology</span>
-        <span class="badge badge-role">🚀 AI SaaS</span>
-      </div>
-      <div class="social-links">
-        <a
-          href="https://x.com/taross__f"
-          class="social-link twitter"
-          target="_blank"
-        >
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-            <path
-              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-            />
-          </svg>
-          X
-        </a>
-        <a
-          href="https://github.com/taross-f"
-          class="social-link github"
-          target="_blank"
-        >
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-            <path
-              d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-            />
-          </svg>
-          GitHub
-        </a>
-        <a
-          href="https://www.linkedin.com/in/taro-furuya"
-          class="social-link linkedin"
-          target="_blank"
-        >
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-            <path
-              d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-            />
-          </svg>
-          LinkedIn
-        </a>
-        <a
-          href="https://www.facebook.com/taross.f/"
-          class="social-link facebook"
-          target="_blank"
-        >
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-            <path
-              d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
-            />
-          </svg>
-          Facebook
-        </a>
-      </div>
-    </div>
-  </div>
+    <figure class="profile__qr">
+      <canvas id="qr-code" width="96" height="96" aria-label="このページの QR コード"></canvas>
+      <figcaption>blog.taross-f.dev/about/</figcaption>
+    </figure>
+  </header>
 
-  <!-- Skills Section -->
-  <section class="skills-section">
-    <div class="section-header">
-      <h2>⚡ Core Technologies</h2>
-    </div>
-    <div class="skills-grid">
-      <div class="skill-category">
-        <div class="skill-icon">🐍</div>
-        <h3>Backend</h3>
-        <div class="skill-tags">
-          <span class="skill-tag">Python</span>
-          <span class="skill-tag">Golang</span>
-          <span class="skill-tag">gRPC</span>
-          <span class="skill-tag">Django</span>
-          <span class="skill-tag">FastAPI</span>
+  <section class="profile__section" aria-labelledby="career">
+    <h2 id="career">経歴</h2>
+    <ol class="career">
+      <li class="career-row">
+        <p class="career-row__period"><span>2026.7</span> – <span>現在</span></p>
+        <span class="career-row__arrow" aria-hidden="true">=&gt;</span>
+        <div class="career-row__body">
+          <h3>株式会社 PKSHA Technology</h3>
+          <p class="career-row__role">ソフトウェアエンジニア / フォワードデプロイドエンジニア / エンジニアリングマネージャー</p>
         </div>
-      </div>
-      <div class="skill-category">
-        <div class="skill-icon">⚛️</div>
-        <h3>Frontend</h3>
-        <div class="skill-tags">
-          <span class="skill-tag">React</span>
-          <span class="skill-tag">Angular</span>
-          <span class="skill-tag">TypeScript</span>
-          <span class="skill-tag">Redux</span>
+      </li>
+      <li class="career-row">
+        <p class="career-row__period"><span>2025.7</span> – <span>2026.6</span></p>
+        <span class="career-row__arrow" aria-hidden="true">=&gt;</span>
+        <div class="career-row__body">
+          <h3>株式会社 PKSHA Technology</h3>
+          <p class="career-row__role">カンパニー執行役員</p>
+          <p>PKSHA Communication の吸収合併に伴い。AI SaaS プロダクト開発の SWE 全体を統括</p>
         </div>
-      </div>
-      <div class="skill-category">
-        <div class="skill-icon">☁️</div>
-        <h3>Cloud & Infrastructure</h3>
-        <div class="skill-tags">
-          <span class="skill-tag">AWS</span>
-          <span class="skill-tag">Microsoft Azure</span>
-          <span class="skill-tag">Terraform</span>
-          <span class="skill-tag">Docker</span>
+      </li>
+      <li class="career-row">
+        <p class="career-row__period"><span>2024.12</span> – <span>2025.6</span></p>
+        <span class="career-row__arrow" aria-hidden="true">=&gt;</span>
+        <div class="career-row__body">
+          <h3>株式会社 PKSHA Communication</h3>
+          <p class="career-row__role">執行役員</p>
+          <p>AI SaaS プロダクト開発の SWE 全体を統括</p>
         </div>
-      </div>
-      <div class="skill-category">
-        <div class="skill-icon">🤖</div>
-        <h3>AI & Data</h3>
-        <div class="skill-tags">
-          <span class="skill-tag">AI SaaS</span>
-          <span class="skill-tag">エッジAI画像推論</span>
-          <span class="skill-tag">ETL</span>
-          <span class="skill-tag">DWH</span>
+      </li>
+      <li class="career-row">
+        <p class="career-row__period"><span>2021.9</span> – <span>2024.11</span></p>
+        <span class="career-row__arrow" aria-hidden="true">=&gt;</span>
+        <div class="career-row__body">
+          <h3>株式会社 PKSHA Workplace</h3>
+          <p class="career-row__role">ソフトウェアエンジニア / エンジニアリングマネージャー</p>
+          <p>大手企業の社内向けチャットボットプロダクトの開発運用とチームマネジメント</p>
+          <ul class="career-row__tech" aria-label="使用技術"><li>Golang</li><li>gRPC</li><li>React</li><li>Redux Toolkit</li><li>Azure</li><li>Terraform</li></ul>
         </div>
-      </div>
-      <div class="skill-category">
-        <div class="skill-icon">🧠</div>
-        <h3>AI Agentic Development</h3>
-        <div class="skill-tags">
-          <span class="skill-tag">Cursor</span>
-          <span class="skill-tag">Devin</span>
-          <span class="skill-tag">Claude Code</span>
-          <span class="skill-tag">Codex</span>
+      </li>
+      <li class="career-row">
+        <p class="career-row__period"><span>2018.8</span> – <span>2023.12</span></p>
+        <span class="career-row__arrow" aria-hidden="true">=&gt;</span>
+        <div class="career-row__body">
+          <h3>TVISION INSIGHTS 株式会社</h3>
+          <p class="career-row__role">リードエンジニア / エンジニアリングマネージャー</p>
+          <p>IoT・画像処理からインフラ、サーバー、フロントエンドまでの開発。エッジ AI 画像認識システムを 3000 台以上のデバイスに展開し、データウェアハウスの再設計でクエリ実行時間を 50% 短縮</p>
+          <ul class="career-row__tech" aria-label="使用技術"><li>Python</li><li>Django</li><li>Angular</li><li>AWS</li></ul>
         </div>
-      </div>
+      </li>
+      <li class="career-row">
+        <p class="career-row__period"><span>2012.4</span> – <span>2018.7</span></p>
+        <span class="career-row__arrow" aria-hidden="true">=&gt;</span>
+        <div class="career-row__body">
+          <h3>株式会社 gloops</h3>
+          <p class="career-row__role">サーバーエンジニア / クライアントエンジニア / エンジニアリングマネージャー</p>
+          <p>ソーシャルゲームの開発・運用。ネイティブアプリの新規開発で iOS 売上ランキング 30 位以内のタイトルをリリース。開発マネージャーとしてチームの管理・評価・採用も担当</p>
+          <ul class="career-row__tech" aria-label="使用技術"><li>C#</li><li>Unity</li><li>AWS</li></ul>
+        </div>
+      </li>
+      <li class="career-row">
+        <p class="career-row__period"><span>2009.4</span> – <span>2012.3</span></p>
+        <span class="career-row__arrow" aria-hidden="true">=&gt;</span>
+        <div class="career-row__body">
+          <h3>ソーバル株式会社</h3>
+          <p class="career-row__role">エンジニア</p>
+          <p>SI としてキャリアをスタート</p>
+        </div>
+      </li>
+    </ol>
+    <h3 class="profile__subhead">パートタイム</h3>
+    <ol class="career">
+      <li class="career-row">
+        <p class="career-row__period"><span>2019.6</span> – <span>2021.7</span></p>
+        <span class="career-row__arrow" aria-hidden="true">=&gt;</span>
+        <div class="career-row__body">
+          <h3>株式会社パプレア</h3>
+          <p class="career-row__role">エンジニア</p>
+          <p>AI 画像認識を使った HR 領域の新規事業を PoC から本開発まで担当</p>
+          <ul class="career-row__tech" aria-label="使用技術"><li>Python</li><li>FastAPI</li><li>OpenVINO</li><li>PHP</li><li>Laravel</li><li>Nuxt.js</li><li>AWS</li></ul>
+        </div>
+      </li>
+    </ol>
+    <p><a href="https://gist.github.com/taross-f/e3043275d6a71f410867fcc1aa51ced1">職務経歴書を読む</a></p>
+  </section>
+
+  <section class="profile__section" aria-labelledby="skills">
+    <h2 id="skills">使っている技術</h2>
+    <dl class="skills">
+      <div><dt>Backend</dt><dd>Python, Golang, gRPC, Django, FastAPI</dd></div>
+      <div><dt>Frontend</dt><dd>React, Angular, TypeScript, Redux</dd></div>
+      <div><dt>Cloud・インフラ</dt><dd>AWS, Microsoft Azure, Terraform, Docker</dd></div>
+      <div><dt>AI・データ</dt><dd>AI SaaS, エッジ AI 画像推論, ETL, DWH</dd></div>
+      <div><dt>AI エージェント開発</dt><dd>Cursor, Devin, Claude Code, Codex</dd></div>
+    </dl>
+  </section>
+
+  <section class="profile__section" aria-labelledby="talks">
+    <h2 id="talks">登壇</h2>
+    <ol class="talks">
+      <li class="talk">
+        <p class="talk__meta"><time datetime="2023-06">2023.06</time> Microsoft Build Japan 2023</p>
+        <h3>Azure OpenAI Service を活用した AI SaaS プロダクト開発の実践</h3>
+        <p>AI SaaS「PKSHA AI ヘルプデスク」で Azure OpenAI Service を使った経験を共有しました。Teams に展開するアプリケーションの開発を中心に、API の適用方法とプロダクトへの組み込み方を解説しています。</p>
+        <div class="talk__embed">
+          <script defer class="speakerdeck-embed" data-id="c054d6e9d5dc4b619b538607c091e7c3" data-ratio="1.7777777777777777" src="//speakerdeck.com/assets/embed.js"></script>
+        </div>
+        <p class="talk__links"><a href="https://speakerdeck.com/pkshadeck/azure-openai-servicewohuo-yong-sita-ai-saaspurodakutokai-fa-noshi-jian">スライドを開く</a></p>
+      </li>
+      <li class="talk">
+        <p class="talk__meta"><time datetime="2023-10">2023.10</time> SaaS on AWS 2023</p>
+        <h3>SaaS における生成 AI の実装とその未来</h3>
+        <p>AWS 主催のセミナーで、SaaS プロダクトに生成 AI を実装する方法とその先の可能性を話しました。実際のプロダクト開発の経験をもとに、技術選択の考え方を紹介しています。</p>
+        <div class="talk__embed">
+          <script defer class="speakerdeck-embed" data-id="95e364afca0c461baedf2cefa79a6266" data-ratio="1.7777777777777777" src="//speakerdeck.com/assets/embed.js"></script>
+        </div>
+        <p class="talk__links"><a href="https://speakerdeck.com/pkshadeck/saasniokerusheng-cheng-ai-noshi-zhuang-tosonowei-lai">スライドを開く</a><a href="https://aws.amazon.com/jp/blogs/news/saas-on-aws-2023-10-10-11/">イベントのレポートを読む</a></p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="profile__section" aria-labelledby="certs">
+    <h2 id="certs">資格</h2>
+    <div class="certs">
+      <div data-iframe-width="150" data-iframe-height="270" data-share-badge-id="6e657a54-165c-4ff8-9b39-873441ff8b1f" data-share-badge-host="https://www.credly.com"></div>
+      <div data-iframe-width="150" data-iframe-height="270" data-share-badge-id="1a3dd763-c988-441a-839c-34010e6fdd33" data-share-badge-host="https://www.credly.com"></div>
+      <div data-iframe-width="150" data-iframe-height="270" data-share-badge-id="e7e5eac6-43c2-4992-aa14-6a2af37e6136" data-share-badge-host="https://www.credly.com"></div>
+      <div data-iframe-width="150" data-iframe-height="270" data-share-badge-id="43049902-ff70-4dd0-99b7-c91308a2c436" data-share-badge-host="https://www.credly.com"></div>
     </div>
   </section>
 
-  <!-- Experience Timeline -->
-  <section class="experience-section">
-    <div class="section-header">
-      <h2>🚀 Career Journey</h2>
-      <p>15年間のテクノロジーキャリア</p>
-    </div>
-    <div class="timeline">
-      <div class="timeline-item current">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <div class="timeline-header">
-            <h3>株式会社 PKSHA Communication</h3>
-            <span class="timeline-period">2024.12 - 現在</span>
-            <span class="role-badge executive">執行役員</span>
-          </div>
-          <p class="timeline-description">
-            AI SaaSプロダクト開発のSWE全体を統括
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <div class="timeline-header">
-            <h3>株式会社 PKSHA Workplace</h3>
-            <span class="timeline-period">2021.9 - 2024.11</span>
-            <span class="role-badge manager">エンジニアリングマネージャー</span>
-          </div>
-          <p class="timeline-description">
-            大手企業向けAIヘルプデスクプロダクトの開発運用とチームマネジメント
-          </p>
-          <div class="tech-used">
-            <span class="tech-tag">Golang</span>
-            <span class="tech-tag">gRPC</span>
-            <span class="tech-tag">React</span>
-            <span class="tech-tag">Azure</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <div class="timeline-header">
-            <h3>TVISION INSIGHTS 株式会社</h3>
-            <span class="timeline-period">2018.8 - 2023.12</span>
-            <span class="role-badge lead">リードエンジニア</span>
-          </div>
-          <p class="timeline-description">
-            IoT・画像処理システムの開発。エッジAI画像認識システムを<strong>3000台以上</strong>のデバイスに展開
-          </p>
-          <div class="achievements">
-            <div class="achievement">
-              📊 データウェアハウスの再設計でクエリ実行時間を<strong
-                >50%短縮</strong
-              >
-            </div>
-          </div>
-          <div class="tech-used">
-            <span class="tech-tag">Python</span>
-            <span class="tech-tag">Django</span>
-            <span class="tech-tag">Angular</span>
-            <span class="tech-tag">AWS</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <div class="timeline-header">
-            <h3>株式会社 gloops</h3>
-            <span class="timeline-period">2012.4 - 2018.7</span>
-            <span class="role-badge manager">エンジニアリングマネージャー</span>
-          </div>
-          <p class="timeline-description">
-            ソーシャルゲーム開発・運用。ネイティブアプリ開発とチーム管理
-          </p>
-          <div class="achievements">
-            <div class="achievement">
-              🏆 iOS売上ランキング<strong>30位以内</strong>のゲームをリリース
-            </div>
-          </div>
-          <div class="tech-used">
-            <span class="tech-tag">C#</span>
-            <span class="tech-tag">Unity</span>
-            <span class="tech-tag">AWS</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <div class="timeline-header">
-            <h3>ソーバル株式会社</h3>
-            <span class="timeline-period">2009.4 - 2012.3</span>
-            <span class="role-badge engineer">エンジニア</span>
-          </div>
-          <p class="timeline-description">SIとしてキャリアスタート</p>
-        </div>
-      </div>
-    </div>
+  <section class="profile__section" aria-labelledby="contact">
+    <h2 id="contact">連絡先</h2>
+    <p>X の DM か、メール（<a href="mailto:taro.furuya+dev@gmail.com">taro.furuya+dev@gmail.com</a>）でどうぞ。</p>
   </section>
+</article>
 
-  <!-- Projects & Achievements -->
-  <section class="projects-section">
-    <div class="section-header">
-      <h2>🎯 Key Achievements</h2>
-      <p>技術的成果とプロジェクト実績</p>
-    </div>
-    <div class="projects-grid">
-      <div class="project-card">
-        <div class="project-icon">🤖</div>
-        <h3>AI SaaS Product Development</h3>
-        <p>
-          AI技術を活用したSaaSプロダクトの開発統括。エンジニアリング組織全体のマネジメント
-        </p>
-        <div class="project-metrics">
-          <span class="metric">Executive Level</span>
-        </div>
-      </div>
-      <div class="project-card">
-        <div class="project-icon">📱</div>
-        <h3>Large-scale IoT Deployment</h3>
-        <p>エッジAI画像認識システムを3000台以上のデバイスに展開</p>
-        <div class="project-metrics">
-          <span class="metric">3000+ Devices</span>
-        </div>
-      </div>
-      <div class="project-card">
-        <div class="project-icon">⚡</div>
-        <h3>Performance Optimization</h3>
-        <p>データウェアハウスの再設計によりクエリ実行時間を50%短縮</p>
-        <div class="project-metrics">
-          <span class="metric">50% Faster</span>
-        </div>
-      </div>
-      <div class="project-card">
-        <div class="project-icon">🎮</div>
-        <h3>Mobile Game Success</h3>
-        <p>iOS売上ランキング30位以内のソーシャルゲームの開発責任者</p>
-        <div class="project-metrics">
-          <span class="metric">Top 30 iOS</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Certifications -->
-  <section class="stats-section">
-    <div class="section-header">
-      <h2>🏆 Certifications</h2>
-    </div>
-    <div class="cert-grid">
-      <div class="cert-category">
-        <h3>☁️ Certifications</h3>
-        <div class="cert-badges">
-          <div
-            data-iframe-width="150"
-            data-iframe-height="270"
-            data-share-badge-id="6e657a54-165c-4ff8-9b39-873441ff8b1f"
-            data-share-badge-host="https://www.credly.com"
-          ></div>
-          <div
-            data-iframe-width="150"
-            data-iframe-height="270"
-            data-share-badge-id="1a3dd763-c988-441a-839c-34010e6fdd33"
-            data-share-badge-host="https://www.credly.com"
-          ></div>
-          <div
-            data-iframe-width="150"
-            data-iframe-height="270"
-            data-share-badge-id="e7e5eac6-43c2-4992-aa14-6a2af37e6136"
-            data-share-badge-host="https://www.credly.com"
-          ></div>
-          <div
-            data-iframe-width="150"
-            data-iframe-height="270"
-            data-share-badge-id="43049902-ff70-4dd0-99b7-c91308a2c436"
-            data-share-badge-host="https://www.credly.com"
-          ></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Speaking Engagements Section -->
-  <section class="speaking-section">
-    <div class="section-header">
-      <h2>🎤 Speaking Engagements</h2>
-      <p>技術カンファレンスでの登壇実績</p>
-    </div>
-    <div class="speaking-grid">
-      <div class="speaking-card">
-        <div class="speaking-header">
-          <div class="speaking-icon">🤖</div>
-          <div class="speaking-meta">
-            <h3>Azure OpenAI Serviceを活用した AI SaaSプロダクト開発の実践</h3>
-            <div class="speaking-details">
-              <span class="speaking-event">Microsoft Build 2023</span>
-              <span class="speaking-date">2023年6月</span>
-            </div>
-          </div>
-        </div>
-        <p class="speaking-description">
-          AI SaaS "PKSHA AI ヘルプデスク" の開発におけるAzure OpenAI Service
-          の利用経験を共有。Teamsに展開されるアプリケーションの開発を中心に、APIの適用方法とプロダクトへの組み込み方を解説。
-        </p>
-        <div class="speaking-preview">
-          <script
-            defer
-            class="speakerdeck-embed"
-            data-id="c054d6e9d5dc4b619b538607c091e7c3"
-            data-ratio="1.7777777777777777"
-            src="//speakerdeck.com/assets/embed.js"
-          ></script>
-        </div>
-        <div class="speaking-actions">
-          <a
-            href="https://speakerdeck.com/pkshadeck/azure-openai-servicewohuo-yong-sita-ai-saaspurodakutokai-fa-noshi-jian"
-            target="_blank"
-            class="speaking-link"
-          >
-            📄 スライドを見る
-          </a>
-        </div>
-      </div>
-
-      <div class="speaking-card">
-        <div class="speaking-header">
-          <div class="speaking-icon">🚀</div>
-          <div class="speaking-meta">
-            <h3>SaaSにおける生成AI の実装とその未来</h3>
-            <div class="speaking-details">
-              <span class="speaking-event">SaaS on AWS 2023</span>
-              <span class="speaking-date">2023年10月</span>
-            </div>
-          </div>
-        </div>
-        <p class="speaking-description">
-          AWS主催のSaaS on AWS
-          2023セミナーにて登壇。SaaSプロダクトにおける生成AI技術の実装方法と、その将来的な可能性について解説。実際のプロダクト開発での経験を基に、技術選択の考え方やベストプラクティスを紹介。
-        </p>
-        <div class="speaking-preview">
-          <script
-            defer
-            class="speakerdeck-embed"
-            data-id="95e364afca0c461baedf2cefa79a6266"
-            data-ratio="1.7777777777777777"
-            src="//speakerdeck.com/assets/embed.js"
-          ></script>
-        </div>
-        <div class="speaking-actions">
-          <a
-            href="https://speakerdeck.com/pkshadeck/saasniokerusheng-cheng-ai-noshi-zhuang-tosonowei-lai"
-            target="_blank"
-            class="speaking-link"
-          >
-            📄 スライドを見る
-          </a>
-          <a
-            href="https://aws.amazon.com/jp/blogs/news/saas-on-aws-2023-10-10-11/"
-            target="_blank"
-            class="speaking-link secondary"
-          >
-            🔗 イベント詳細
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Section -->
-  <section class="contact-section">
-    <div class="contact-content">
-      <h2>🤝 Connect</h2>
-      <p>お気軽にご連絡ください</p>
-      <div class="contact-methods">
-        <a
-          href="https://x.com/taross__f"
-          target="_blank"
-          class="contact-method primary"
-        >
-          <div class="contact-icon">𝕏</div>
-          <div class="contact-info">
-            <span class="contact-label">X (Twitter)</span>
-            <span class="contact-value">@taross__f</span>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-</div>
-
-<script
-  type="text/javascript"
-  async
-  src="//cdn.credly.com/assets/utilities/embed.js"
-></script>
-
-<!-- QR Code Generator (CDN) + shared adapter -->
+<script type="text/javascript" async src="//cdn.credly.com/assets/utilities/embed.js"></script>
 <script src="https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script src="/assets/js/qr-adapter.js"></script>
 <script>
   function initQRCode() {
-    const qrCodeContainer = document.getElementById("qr-code");
-    const url = "https://blog.taross-f.dev/about/";
-    if (!qrCodeContainer) return;
+    const canvas = document.getElementById("qr-code");
+    if (!canvas || !window.QRAdapter) return;
     QRAdapter.ensureQRCodeLoaded()
       .then(function () {
-        return QRAdapter.renderToCanvas(qrCodeContainer, url, {
-          width: 120,
-          margin: 2,
-          color: { dark: "#000000", light: "#ffffff" },
+        return QRAdapter.renderToCanvas(canvas, "https://blog.taross-f.dev/about/", {
+          width: 96,
+          margin: 1,
+          color: { dark: "#18232b", light: "#ffffff" },
         });
+      })
+      .then(function () {
+        canvas.parentElement.classList.add("is-ready");
       })
       .catch(function (err) {
         console.error("QR Code generation failed:", err);
       });
   }
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      setTimeout(initQRCode, 100);
-    });
+    document.addEventListener("DOMContentLoaded", initQRCode);
   } else {
-    setTimeout(initQRCode, 100);
+    initQRCode();
   }
 </script>
-
-<style>
-  .profile-page {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-      sans-serif;
-    line-height: 1.6;
-    color: #333;
-  }
-
-  /* Hero Section */
-  .hero-section {
-    position: relative;
-    min-height: 70vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    overflow: hidden;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-  }
-
-  .hero-background {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    overflow: hidden;
-  }
-
-  .floating-shapes {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-  }
-
-  .shape {
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    animation: float 6s ease-in-out infinite;
-  }
-
-  .shape-1 {
-    width: 80px;
-    height: 80px;
-    top: 20%;
-    left: 10%;
-    animation-delay: 0s;
-  }
-
-  .shape-2 {
-    width: 120px;
-    height: 120px;
-    top: 60%;
-    right: 15%;
-    animation-delay: 2s;
-  }
-
-  .shape-3 {
-    width: 60px;
-    height: 60px;
-    bottom: 20%;
-    left: 20%;
-    animation-delay: 4s;
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0px) rotate(0deg);
-    }
-    33% {
-      transform: translateY(-20px) rotate(120deg);
-    }
-    66% {
-      transform: translateY(10px) rotate(240deg);
-    }
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 2;
-    max-width: 800px;
-    padding: 2rem;
-  }
-
-  .profile-avatar {
-    position: relative;
-    width: 120px;
-    height: 120px;
-    margin: 0 auto 1.5rem;
-  }
-
-  .avatar-ring {
-    position: absolute;
-    top: -10px;
-    left: -10px;
-    right: -10px;
-    bottom: -10px;
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    border-radius: 50%;
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  .avatar-image {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center;
-    border: 4px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-    50% {
-      transform: scale(1.05);
-      opacity: 0.8;
-    }
-  }
-
-  .hero-title {
-    font-size: 2.8rem;
-    font-weight: 700;
-    margin: 0 0 0.3rem;
-    background: linear-gradient(45deg, #fff, #f0f8ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .hero-subtitle {
-    font-size: 1.2rem;
-    opacity: 1;
-    margin: 0 0 1.5rem;
-    font-weight: 400;
-    color: rgba(255, 255, 255, 0.95);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  }
-
-  .hero-badges {
-    display: flex;
-    gap: 0.6rem;
-    justify-content: center;
-    margin-bottom: 1.2rem;
-    flex-wrap: wrap;
-  }
-
-  .badge {
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(8px);
-    padding: 0.3rem 0.8rem;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: rgba(255, 255, 255, 0.8);
-    font-weight: 400;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-    opacity: 0.85;
-  }
-
-  .hero-description {
-    font-size: 1.1rem;
-    margin-bottom: 2rem;
-    opacity: 1;
-    max-width: 500px;
-    margin-left: auto;
-    margin-right: auto;
-    color: rgba(255, 255, 255, 0.95);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    line-height: 1.6;
-  }
-
-  .social-links {
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  .social-link {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 30px;
-    color: white;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    backdrop-filter: blur(10px);
-  }
-
-  .social-link:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: translateY(-2px);
-    color: white;
-  }
-
-  .social-link.linkedin:hover {
-    background: #0077b5;
-    border-color: #0077b5;
-  }
-
-  .social-link.facebook:hover {
-    background: #1877f2;
-    border-color: #1877f2;
-  }
-
-  /* QR Code */
-  .qr-code-container {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  #qr-code {
-    background: #ffffff;
-    padding: 0.5rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-  }
-
-  .qr-label {
-    font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.8);
-    text-align: center;
-    background: rgba(0, 0, 0, 0.2);
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
-    backdrop-filter: blur(5px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  /* QR Code Responsive */
-  @media (max-width: 768px) {
-    .qr-code-container {
-      bottom: 1rem;
-      right: 1rem;
-    }
-
-    #qr-code {
-      width: 70px !important;
-      height: 70px !important;
-    }
-
-    .qr-label {
-      font-size: 0.6rem;
-      padding: 0.2rem 0.4rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .qr-code-container {
-      bottom: 0.5rem;
-      right: 0.5rem;
-    }
-
-    #qr-code {
-      width: 60px !important;
-      height: 60px !important;
-    }
-
-    .qr-label {
-      display: none; /* 超小型画面ではラベルを非表示 */
-    }
-  }
-
-  /* Speaking Engagements Section */
-  .speaking-section {
-    background: #f8fafc;
-    border-radius: 20px;
-    margin: 3rem 2rem;
-    border: 1px solid #e2e8f0;
-  }
-
-  .speaking-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .speaking-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 16px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e2e8f0;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  .speaking-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  }
-
-  .speaking-header {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .speaking-icon {
-    font-size: 2rem;
-    flex-shrink: 0;
-  }
-
-  .speaking-meta h3 {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.2rem;
-    color: #2d3748;
-    line-height: 1.4;
-  }
-
-  .speaking-details {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .speaking-event,
-  .speaking-date {
-    background: #667eea;
-    color: white;
-    padding: 0.2rem 0.6rem;
-    border-radius: 12px;
-    font-size: 0.8rem;
-    font-weight: 500;
-  }
-
-  .speaking-date {
-    background: #4a5568;
-  }
-
-  .speaking-description {
-    color: #4a5568;
-    line-height: 1.6;
-    margin-bottom: 1.5rem;
-    font-size: 0.95rem;
-  }
-
-  .speaking-preview {
-    margin-bottom: 1.5rem;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .speaking-preview iframe {
-    border-radius: 8px;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-  }
-
-  .speaking-actions {
-    display: flex;
-    justify-content: center;
-  }
-
-  .speaking-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    background: #667eea;
-    color: white;
-    text-decoration: none;
-    border-radius: 25px;
-    font-weight: 500;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
-  }
-
-  .speaking-link:hover {
-    background: #5a67d8;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(102, 126, 234, 0.4);
-    color: white;
-  }
-
-  .speaking-link.secondary {
-    background: #4a5568;
-    box-shadow: 0 2px 4px rgba(74, 85, 104, 0.3);
-  }
-
-  .speaking-link.secondary:hover {
-    background: #2d3748;
-    box-shadow: 0 4px 8px rgba(74, 85, 104, 0.4);
-  }
-
-  /* Speaking Section Responsive */
-  @media (max-width: 768px) {
-    .speaking-grid {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-
-    .speaking-card {
-      padding: 1.5rem;
-      margin: 0;
-    }
-
-    .speaking-header {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .speaking-meta h3 {
-      font-size: 1.1rem;
-    }
-
-    .speaking-details {
-      justify-content: center;
-    }
-
-    .speaking-preview {
-      width: 100%;
-      max-width: 100%;
-      overflow: hidden;
-    }
-
-    .speaking-preview iframe {
-      width: 100% !important;
-      max-width: 100% !important;
-      min-height: 200px !important;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .speaking-section {
-      margin: 2rem 0.5rem;
-      padding: 2rem 1rem;
-    }
-
-    .speaking-grid {
-      gap: 1rem;
-    }
-
-    .speaking-card {
-      padding: 1rem;
-    }
-
-    .speaking-preview iframe {
-      min-height: 180px !important;
-    }
-
-    .speaking-actions {
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .speaking-link {
-      width: 100%;
-      justify-content: center;
-    }
-  }
-
-  /* Sections */
-  section {
-    padding: 5rem 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .section-header {
-    text-align: center;
-    margin-bottom: 4rem;
-  }
-
-  .section-header h2 {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
-    color: #2c3e50;
-    font-weight: 700;
-  }
-
-  /* Skills Section */
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 2rem;
-  }
-
-  .skill-category {
-    background: white;
-    padding: 2rem;
-    border-radius: 20px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease;
-    border: 1px solid #f0f0f0;
-  }
-
-  .skill-category:hover {
-    transform: translateY(-10px);
-  }
-
-  .skill-icon {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-  }
-
-  .skill-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: center;
-    margin-top: 1rem;
-  }
-
-  .skill-tag {
-    background: #f1f3f4;
-    padding: 0.3rem 0.8rem;
-    border-radius: 15px;
-    font-size: 0.8rem;
-    color: #2c3e50;
-    border: 1px solid #d1d5db;
-    font-weight: 500;
-  }
-
-  /* Timeline */
-  .timeline {
-    position: relative;
-    padding-left: 2rem;
-  }
-
-  .timeline::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: linear-gradient(to bottom, #667eea, #764ba2);
-    border-radius: 3px;
-  }
-
-  .timeline-item {
-    position: relative;
-    margin-bottom: 3rem;
-    padding-left: 3rem;
-  }
-
-  .timeline-marker {
-    position: absolute;
-    left: -1.5rem;
-    top: 0.5rem;
-    width: 1rem;
-    height: 1rem;
-    background: #667eea;
-    border: 3px solid white;
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px #667eea;
-    z-index: 10;
-  }
-
-  .timeline-item.current .timeline-marker {
-    background: #28a745;
-    box-shadow: 0 0 0 3px #28a745;
-    animation: pulse-green 2s infinite;
-  }
-
-  .timeline-item.highlight .timeline-marker {
-    background: #ffc107 !important;
-    box-shadow: 0 0 0 3px #ffc107 !important;
-    border: 3px solid white !important;
-    border-radius: 50% !important;
-  }
-
-  @keyframes pulse-green {
-    0%,
-    100% {
-      box-shadow: 0 0 0 3px #28a745;
-    }
-    50% {
-      box-shadow: 0 0 0 6px rgba(40, 167, 69, 0.3);
-    }
-  }
-
-  .timeline-content {
-    background: white;
-    padding: 2rem;
-    border-radius: 15px;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-    border: 1px solid #f0f0f0;
-  }
-
-  .timeline-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .timeline-header h3 {
-    margin: 0;
-    font-size: 1.3rem;
-    color: #333;
-    flex: 1;
-    min-width: 0;
-    word-break: keep-all;
-    overflow-wrap: break-word;
-  }
-
-  .timeline-period {
-    background: #f1f3f4;
-    padding: 0.3rem 0.8rem;
-    border-radius: 12px;
-    font-size: 0.9rem;
-    color: #374151;
-    font-weight: 500;
-  }
-
-  .role-badge {
-    padding: 0.3rem 0.8rem;
-    border-radius: 12px;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
-  .role-badge.executive {
-    background: #dc3545;
-    color: white;
-  }
-
-  .role-badge.manager {
-    background: #007bff;
-    color: white;
-  }
-
-  .role-badge.lead {
-    background: #ffc107;
-    color: #333;
-  }
-
-  .role-badge.engineer {
-    background: #6c757d;
-    color: white;
-  }
-
-  .achievements {
-    margin: 1rem 0;
-  }
-
-  .achievement {
-    background: #e3f2fd;
-    padding: 0.8rem;
-    border-radius: 10px;
-    margin: 0.5rem 0;
-    font-size: 0.9rem;
-    border-left: 4px solid #2196f3;
-  }
-
-  .tech-used {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
-  }
-
-  .tech-tag {
-    background: #667eea;
-    color: white;
-    padding: 0.3rem 0.8rem;
-    border-radius: 12px;
-    font-size: 0.8rem;
-  }
-
-  /* Projects Section */
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-  }
-
-  .project-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease;
-    border: 1px solid #f0f0f0;
-    text-align: center;
-  }
-
-  .project-card:hover {
-    transform: translateY(-5px);
-  }
-
-  .project-icon {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-  }
-
-  .project-metrics {
-    margin-top: 1rem;
-  }
-
-  .metric {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  /* Certifications Section */
-  .cert-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 3rem;
-    max-width: 1000px;
-    margin: 0 auto;
-  }
-
-  .cert-category {
-    background: white;
-    padding: 2rem;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    border: 1px solid #f0f0f0;
-    text-align: center;
-  }
-
-  .cert-category h3 {
-    margin-bottom: 2rem;
-    color: #2c3e50;
-    font-size: 1.3rem;
-  }
-
-  .cert-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: center;
-  }
-
-  .cert-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    align-items: center;
-  }
-
-  .cert-item {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    background: #f8fafc;
-    border-radius: 15px;
-    border: 2px solid #e2e8f0;
-    transition: all 0.3s ease;
-    min-width: 250px;
-  }
-
-  .cert-item:hover {
-    background: #667eea;
-    color: white;
-    transform: translateY(-2px);
-    border-color: #667eea;
-  }
-
-  .cert-icon {
-    font-size: 1.5rem;
-  }
-
-  .cert-info {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-  }
-
-  .cert-name {
-    font-weight: 600;
-    font-size: 1rem;
-  }
-
-  .cert-code {
-    font-size: 0.9rem;
-    opacity: 0.7;
-    color: #667eea;
-  }
-
-  .cert-item:hover .cert-code {
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  /* Contact Section */
-  .contact-section {
-    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-    color: #2d3748;
-    text-align: center;
-    border-radius: 30px;
-    margin: 3rem 2rem;
-    border: 2px solid #e2e8f0;
-  }
-
-  .contact-methods {
-    display: flex;
-    gap: 2rem;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 2rem;
-  }
-
-  .contact-method {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.5rem 2rem;
-    background: white;
-    border-radius: 20px;
-    color: #2d3748;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    border: 2px solid #e2e8f0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  }
-
-  .contact-method:hover {
-    background: #667eea;
-    transform: translateY(-2px);
-    color: white;
-    border-color: #667eea;
-  }
-
-  .contact-method.primary {
-    background: #667eea;
-    color: white;
-    border-color: #667eea;
-  }
-
-  .contact-icon {
-    font-size: 2rem;
-  }
-
-  .contact-info {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-  }
-
-  .contact-label {
-    font-size: 0.9rem;
-    opacity: 0.8;
-  }
-
-  .contact-value {
-    font-weight: 600;
-  }
-
-  /* Responsive Design */
-  @media (max-width: 768px) {
-    .hero-title {
-      font-size: 2.5rem;
-    }
-
-    .hero-subtitle {
-      font-size: 1.2rem;
-    }
-
-    .hero-badges {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .social-links {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .timeline {
-      padding-left: 1rem;
-    }
-
-    .timeline-item {
-      padding-left: 2rem;
-    }
-
-    .timeline-header {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.8rem;
-    }
-
-    .timeline-header h3 {
-      font-size: 1.1rem;
-      line-height: 1.4;
-      flex: none;
-    }
-
-    .timeline-period,
-    .role-badge {
-      white-space: nowrap;
-    }
-
-    .cert-grid {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .cert-item {
-      min-width: auto;
-      width: 100%;
-    }
-
-    .contact-methods {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    section {
-      padding: 3rem 1rem;
-    }
-  }
-</style>

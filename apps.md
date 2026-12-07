@@ -40,7 +40,7 @@ permalink: /apps/
 {% endfor %}
 </div>
 
-## <span data-i18n="apps.text_tools">📝 テキストツール</span>
+## <span data-i18n="apps.text_tools">テキストツール</span>
 
 ### [<span data-i18n="apps.character_counter.title">文字数カウンター</span>](/character-counter/)
 <span data-i18n="apps.character_counter.description">テキストの文字数、単語数、行数をカウントします。</span>
@@ -51,7 +51,7 @@ permalink: /apps/
 ### [<span data-i18n="apps.jwt_analyzer.title">JWT解析ツール</span>](/jwt-analyzer/)
 <span data-i18n="apps.jwt_analyzer.description">JWT（JSON Web Token）を解析します。</span>
 
-## <span data-i18n="apps.conversion_tools">🔄 変換ツール</span>
+## <span data-i18n="apps.conversion_tools">変換ツール</span>
 
 ### [<span data-i18n="apps.base64_tool.title">Base64エンコーダー/デコーダー</span>](/base64-tool/)
 <span data-i18n="apps.base64_tool.description">Base64形式でテキストをエンコード・デコードします。</span>
@@ -65,7 +65,7 @@ permalink: /apps/
 ### [<span data-i18n="apps.pfx_pem_converter.title">PFX/PEM変換ツール</span>](/pfx-pem-converter/)
 <span data-i18n="apps.pfx_pem_converter.description">証明書ファイルのPFX(P12)とPEM形式を相互変換します。</span>
 
-## <span data-i18n="apps.dev_tools">🔧 開発者ツール</span>
+## <span data-i18n="apps.dev_tools">開発者ツール</span>
 
 ### [<span data-i18n="apps.css_compressor.title">CSS圧縮ツール</span>](/css-compressor/)
 <span data-i18n="apps.css_compressor.description">CSSコードを圧縮してファイルサイズを削減します。</span>
@@ -79,7 +79,7 @@ permalink: /apps/
 ### [<span data-i18n="apps.timestamp_converter.title">Unix Timestamp変換ツール</span>](/timestamp-converter/)
 <span data-i18n="apps.timestamp_converter.description">Unix Timestampと日時を相互変換します。</span>
 
-## <span data-i18n="apps.design_tools">🎨 デザインツール</span>
+## <span data-i18n="apps.design_tools">デザインツール</span>
 
 ### [<span data-i18n="apps.color_palette.title">カラーパレット生成ツール</span>](/color-palette/)
 <span data-i18n="apps.color_palette.description">デザインプロジェクト用の美しいカラーパレットを生成します。</span>
@@ -90,7 +90,7 @@ permalink: /apps/
 ### [<span data-i18n="apps.quote_generator.title">引用画像生成ツール</span>](/quote-generator/)
 <span data-i18n="apps.quote_generator.description">ソーシャルメディア用の美しい引用画像を作成します。</span>
 
-## <span data-i18n="apps.games">🎮 ゲーム</span>
+## <span data-i18n="apps.games">ゲーム</span>
 
 ### [<span data-i18n="apps.teirei_kaigi.title">定例会議</span>](/apps/teirei-kaigi/)
 <span data-i18n="apps.teirei_kaigi.description">8番出口ライクなビデオ会議異変探しゲーム。異変を感じたら退出、なければ最後まで残れ。</span>

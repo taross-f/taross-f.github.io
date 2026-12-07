@@ -7,7 +7,7 @@ permalink: /qr-generator/
 
 <div class="qr-generator">
   <div class="tool-section">
-    <h3 data-i18n="apps.qr_generator.generation_section">📱 QRコード生成</h3>
+    <h3 data-i18n="apps.qr_generator.generation_section">QRコード生成</h3>
     <div class="input-tabs">
       <button id="textTab" class="tab-btn active" data-i18n="apps.qr_generator.text_tab">テキスト</button>
       <button id="urlTab" class="tab-btn" data-i18n="apps.qr_generator.url_tab">URL</button>
@@ -73,7 +73,7 @@ permalink: /qr-generator/
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.qr_generator.settings_section">⚙️ 設定</h3>
+    <h3 data-i18n="apps.qr_generator.settings_section">設定</h3>
     <div class="settings-grid">
       <div class="setting-item">
         <label for="qrSize" data-i18n="apps.qr_generator.size_label">サイズ:</label>
@@ -109,7 +109,7 @@ permalink: /qr-generator/
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.qr_generator.output_section">📸 生成されたQRコード</h3>
+    <h3 data-i18n="apps.qr_generator.output_section">生成されたQRコード</h3>
     <div id="qrDisplay" class="qr-display">
       <p data-i18n="apps.qr_generator.default_message">設定を行い「QRコード生成」ボタンを押してください</p>
     </div>
@@ -120,7 +120,7 @@ permalink: /qr-generator/
   </div>
   
   <div class="info-section">
-    <h4 data-i18n="apps.qr_generator.info_title">💡 QRコードについて</h4>
+    <h4 data-i18n="apps.qr_generator.info_title">QRコードについて</h4>
     <p data-i18n="apps.qr_generator.info_description">QRコード（Quick Response Code）は、1994年にデンソーウェーブが開発した二次元バーコードです。</p>
     <div class="qr-info">
       <p><strong data-i18n="apps.qr_generator.error_correction_levels">エラー訂正レベル:</strong></p>
@@ -145,26 +145,11 @@ permalink: /qr-generator/
   margin: 0;
 }
 
-.tool-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-
-.tool-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
-}
-
 .input-tabs {
   display: flex;
   gap: 5px;
   margin-bottom: 20px;
-  border-bottom: 2px solid #ddd;
+  border-bottom: 2px solid var(--rule);
 }
 
 .tab-btn {
@@ -174,17 +159,17 @@ permalink: /qr-generator/
   border-bottom: 3px solid transparent;
   cursor: pointer;
   font-weight: 500;
-  color: #666;
+  color: var(--pencil);
   transition: all 0.2s ease;
 }
 
 .tab-btn.active {
-  color: #007acc;
-  border-bottom-color: #007acc;
+  color: var(--blue);
+  border-bottom-color: var(--blue);
 }
 
 .tab-btn:hover {
-  background: rgba(0, 122, 204, 0.1);
+  background: var(--blue-tint);
 }
 
 .input-panel {
@@ -203,9 +188,9 @@ permalink: /qr-generator/
 .input-panel input[type="password"] {
   width: 100%;
   padding: 12px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: inherit;
   font-size: 14px;
   line-height: 1.5;
   box-sizing: border-box;
@@ -217,7 +202,7 @@ permalink: /qr-generator/
 }
 
 .input-panel small {
-  color: #666;
+  color: var(--pencil);
   font-size: 12px;
   margin-top: 5px;
   display: block;
@@ -230,7 +215,7 @@ permalink: /qr-generator/
 .form-group label {
   display: block;
   font-weight: 600;
-  color: #555;
+  color: var(--pencil);
   margin-bottom: 5px;
 }
 
@@ -241,7 +226,7 @@ permalink: /qr-generator/
 .form-group select {
   width: 100%;
   padding: 10px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
   font-size: 14px;
   background: white;
@@ -257,14 +242,14 @@ permalink: /qr-generator/
 .setting-item label {
   display: block;
   font-weight: 600;
-  color: #555;
+  color: var(--pencil);
   margin-bottom: 5px;
 }
 
 .setting-item select {
   width: 100%;
   padding: 8px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
   font-size: 14px;
 }
@@ -272,41 +257,11 @@ permalink: /qr-generator/
 .setting-item input[type="color"] {
   width: 60px;
   height: 40px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
   cursor: pointer;
   background: none;
   padding: 0;
-}
-
-.button-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.btn {
-  padding: 12px 24px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s ease;
-}
-
-.btn-primary {
-  background: #007acc;
-}
-
-.btn:hover {
-  opacity: 0.8;
-}
-
-.btn:active {
-  transform: translateY(1px);
 }
 
 .qr-display {
@@ -314,7 +269,7 @@ permalink: /qr-generator/
   padding: 40px;
   background: white;
   border-radius: 8px;
-  border: 2px dashed #ddd;
+  border: 2px dashed var(--rule);
   min-height: 200px;
   display: flex;
   align-items: center;
@@ -325,7 +280,6 @@ permalink: /qr-generator/
   max-width: 100%;
   height: auto;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 .qr-actions {
@@ -334,18 +288,6 @@ permalink: /qr-generator/
   flex-wrap: wrap;
   margin-top: 15px;
   justify-content: center;
-}
-
-.info-section {
-  background: #e7f3ff;
-  padding: 20px;
-  border-radius: 8px;
-  border-left: 4px solid #007acc;
-}
-
-.info-section h4 {
-  margin-top: 0;
-  color: #333;
 }
 
 .qr-info ul {
@@ -357,39 +299,19 @@ permalink: /qr-generator/
   margin: 5px 0;
 }
 
-.success {
-  color: #155724;
-  background: #d4edda;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-.error {
-  color: #721c24;
-  background: #f8d7da;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
 @media (max-width: 768px) {
   .input-tabs {
-    flex-wrap: wrap;
+  flex-wrap: wrap;
   }
-  
+
   .settings-grid {
-    grid-template-columns: 1fr;
+  grid-template-columns: 1fr;
   }
-  
-  .button-group,
+
   .qr-actions {
-    flex-direction: column;
+  flex-direction: column;
   }
-  
-  .btn {
-    width: 100%;
-  }
+
 }
 </style>
 
