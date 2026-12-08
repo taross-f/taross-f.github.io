@@ -7,7 +7,7 @@ permalink: /uuid-generator/
 
 <div class="uuid-generator">
   <div class="tool-section">
-    <h3 data-i18n="apps.uuid_generator.settings_section">🎲 UUID生成設定</h3>
+    <h3 data-i18n="apps.uuid_generator.settings_section">UUID生成設定</h3>
     <div class="settings-grid">
       <div class="setting-item">
         <label for="uuidVersion" data-i18n="apps.uuid_generator.version_label">UUIDバージョン:</label>
@@ -40,7 +40,7 @@ permalink: /uuid-generator/
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.uuid_generator.output_section">📋 生成されたUUID</h3>
+    <h3 data-i18n="apps.uuid_generator.output_section">生成されたUUID</h3>
     <textarea id="uuidOutput" data-i18n-placeholder="apps.uuid_generator.output_placeholder" placeholder="生成されたUUIDがここに表示されます..." rows="12" readonly></textarea>
     <div class="button-group">
       <button id="copyAllBtn" class="btn" data-i18n="apps.uuid_generator.copy_all_btn">すべてコピー</button>
@@ -50,13 +50,13 @@ permalink: /uuid-generator/
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.uuid_generator.validation_section">🔍 UUID検証</h3>
+    <h3 data-i18n="apps.uuid_generator.validation_section">UUID検証</h3>
     <textarea id="validateInput" data-i18n-placeholder="apps.uuid_generator.validation_placeholder" placeholder="検証するUUIDを入力してください..." rows="3"></textarea>
     <div id="validationResult" class="validation-result"></div>
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.uuid_generator.stats_section">📊 統計情報</h3>
+    <h3 data-i18n="apps.uuid_generator.stats_section">統計情報</h3>
     <div class="stats-grid">
       <div class="stat-item">
         <span class="stat-label" data-i18n="apps.uuid_generator.total_generated">生成済み総数</span>
@@ -74,7 +74,7 @@ permalink: /uuid-generator/
   </div>
   
   <div class="info-section">
-    <h4 data-i18n="apps.uuid_generator.info_title">💡 UUIDについて</h4>
+    <h4 data-i18n="apps.uuid_generator.info_title">UUIDについて</h4>
     <p data-i18n="apps.uuid_generator.info_description">UUID（Universally Unique Identifier）は、情報を一意に識別するための128ビットの数値です。</p>
     <div class="uuid-info">
       <p><strong data-i18n="apps.uuid_generator.uuid_versions">UUIDバージョン:</strong></p>
@@ -357,21 +357,6 @@ if (document.readyState === 'loading') {
   margin: 0;
 }
 
-.tool-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-
-.tool-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
-}
-
 .settings-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -382,7 +367,7 @@ if (document.readyState === 'loading') {
 .setting-item label {
   display: block;
   font-weight: 600;
-  color: #555;
+  color: var(--pencil);
   margin-bottom: 5px;
 }
 
@@ -390,7 +375,7 @@ if (document.readyState === 'loading') {
 .setting-item input[type="number"] {
   width: 100%;
   padding: 8px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
   font-size: 14px;
   background: white;
@@ -400,110 +385,9 @@ if (document.readyState === 'loading') {
   margin-right: 8px;
 }
 
-.tool-section textarea {
-  width: 100%;
-  padding: 12px;
-  border: 2px solid #ddd;
-  border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 14px;
-  line-height: 1.5;
-  resize: vertical;
-  box-sizing: border-box;
-  margin-bottom: 15px;
-}
-
-.tool-section textarea:focus {
-  outline: none;
-  border-color: #007acc;
-}
-
-.tool-section textarea[readonly] {
-  background-color: #f8f9fa;
-  color: #333;
-}
-
-.button-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.btn {
-  padding: 12px 24px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s ease;
-}
-
-.btn-primary {
-  background: #007acc;
-}
-
-.btn:hover {
-  opacity: 0.8;
-}
-
-.btn:active {
-  transform: translateY(1px);
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 15px;
-}
-
-.stat-item {
-  background: white;
-  padding: 15px;
-  border-radius: 6px;
-  border: 1px solid #ddd;
-  text-align: center;
-  transition: background-color 0.2s ease;
-}
-
-.stat-item:hover {
-  background: #f8f9fa;
-}
-
-.stat-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: #666;
-  margin-bottom: 5px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.stat-value {
-  display: block;
-  font-size: 20px;
-  font-weight: bold;
-  color: #333;
-}
-
 .validation-result {
   margin-top: 10px;
   min-height: 20px;
-}
-
-.info-section {
-  background: #e7f3ff;
-  padding: 20px;
-  border-radius: 8px;
-  border-left: 4px solid #007acc;
-}
-
-.info-section h4 {
-  margin-top: 0;
-  color: #333;
 }
 
 .uuid-info ul {
@@ -515,42 +399,18 @@ if (document.readyState === 'loading') {
   margin: 5px 0;
 }
 
-.success {
-  color: #155724;
-  background: #d4edda;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-.error {
-  color: #721c24;
-  background: #f8d7da;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
 .info {
-  color: #0c5460;
-  background: #d1ecf1;
+  color: var(--blue-deep);
+  background: var(--blue-tint);
   padding: 10px;
   border-radius: 4px;
   margin-top: 10px;
 }
 
 @media (max-width: 768px) {
-  .settings-grid,
-  .stats-grid {
-    grid-template-columns: 1fr;
+  .settings-grid {
+  grid-template-columns: 1fr;
   }
-  
-  .button-group {
-    flex-direction: column;
-  }
-  
-  .btn {
-    width: 100%;
-  }
+
 }
 </style>

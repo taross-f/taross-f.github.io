@@ -7,7 +7,7 @@ permalink: /jwt-analyzer/
 
 <div class="jwt-analyzer">
   <div class="tool-section">
-    <h3 data-i18n="apps.jwt_analyzer.input_section">🔐 JWT入力</h3>
+    <h3 data-i18n="apps.jwt_analyzer.input_section">JWT入力</h3>
     <textarea id="jwtInput" data-i18n-placeholder="apps.jwt_analyzer.input_placeholder" placeholder="JWT トークンを入力してください...
 例: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c" rows="4"></textarea>
     <div class="button-group">
@@ -20,7 +20,7 @@ permalink: /jwt-analyzer/
   
   <div class="results-container" id="resultsContainer" style="display: none;">
     <div class="tool-section">
-      <h3 data-i18n="apps.jwt_analyzer.header_section">📋 ヘッダー</h3>
+      <h3 data-i18n="apps.jwt_analyzer.header_section">ヘッダー</h3>
       <pre id="headerOutput" class="json-output"></pre>
       <div class="button-group">
         <button id="copyHeaderBtn" class="btn btn-sm" data-i18n="apps.jwt_analyzer.copy_header">ヘッダーをコピー</button>
@@ -29,7 +29,7 @@ permalink: /jwt-analyzer/
     </div>
     
     <div class="tool-section">
-      <h3 data-i18n="apps.jwt_analyzer.payload_section">📄 ペイロード</h3>
+      <h3 data-i18n="apps.jwt_analyzer.payload_section">ペイロード</h3>
       <pre id="payloadOutput" class="json-output"></pre>
       <div class="button-group">
         <button id="copyPayloadBtn" class="btn btn-sm" data-i18n="apps.jwt_analyzer.copy_payload">ペイロードをコピー</button>
@@ -38,7 +38,7 @@ permalink: /jwt-analyzer/
     </div>
     
     <div class="tool-section">
-      <h3 data-i18n="apps.jwt_analyzer.signature_section">🔏 署名</h3>
+      <h3 data-i18n="apps.jwt_analyzer.signature_section">署名</h3>
       <div class="signature-section">
         <p><strong data-i18n="apps.jwt_analyzer.signature_label">署名:</strong> <code id="signatureOutput"></code></p>
         <div class="verification-section">
@@ -54,20 +54,20 @@ permalink: /jwt-analyzer/
     </div>
     
     <div class="tool-section">
-      <h3 data-i18n="apps.jwt_analyzer.security_analysis_title">🔍 セキュリティ分析</h3>
+      <h3 data-i18n="apps.jwt_analyzer.security_analysis_title">セキュリティ分析</h3>
       <div id="securityAnalysis" class="security-analysis"></div>
     </div>
   </div>
   
   <div class="info-section">
-    <h4 data-i18n="apps.jwt_analyzer.about_title">💡 JWTについて</h4>
+    <h4 data-i18n="apps.jwt_analyzer.about_title">JWTについて</h4>
     <p data-i18n="apps.jwt_analyzer.about_text">JWT (JSON Web Token) は、安全にパーティ間で情報を転送するためのオープンスタンダードです。</p>
     <ul>
-      <li><strong data-i18n="apps.jwt_analyzer.use_case_auth">認証:</strong> <span data-i18n="apps.jwt_analyzer.use_case_auth">ユーザーがログイン後、リクエストに含めてサーバーに送信</span></li>
-      <li><strong data-i18n="apps.jwt_analyzer.use_case_exchange">情報交換:</strong> <span data-i18n="apps.jwt_analyzer.use_case_exchange">デジタル署名により改ざんを検出可能</span></li>
-      <li><strong data-i18n="apps.jwt_analyzer.use_case_stateless">無状態認証:</strong> <span data-i18n="apps.jwt_analyzer.use_case_stateless">サーバー側でセッション状態を保持不要</span></li>
+      <li data-i18n="apps.jwt_analyzer.use_case_auth">認証: ユーザーがログイン後、リクエストに含めてサーバーに送信</li>
+      <li data-i18n="apps.jwt_analyzer.use_case_exchange">情報交換: デジタル署名により改ざんを検出可能</li>
+      <li data-i18n="apps.jwt_analyzer.use_case_stateless">無状態認証: サーバー側でセッション状態を保持不要</li>
     </ul>
-    <p><strong data-i18n="common.security_warning">⚠️ セキュリティ注意:</strong> <span data-i18n="common.browser_only">このツールはブラウザ内でのみ動作し、JWT は外部に送信されません。</span></p>
+    <p><strong data-i18n="common.security_warning">セキュリティ注意:</strong> <span data-i18n="common.browser_only">このツールはブラウザ内でのみ動作し、JWT は外部に送信されません。</span></p>
   </div>
 </div>
 
@@ -77,34 +77,12 @@ permalink: /jwt-analyzer/
   margin: 0;
 }
 
-.tool-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-
-.tool-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
-}
-
-.tool-section h4 {
-  margin-top: 20px;
-  margin-bottom: 10px;
-  color: #333;
-  font-size: 16px;
-}
-
 #jwtInput {
   width: 100%;
   padding: 12px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.5;
   resize: vertical;
@@ -114,20 +92,20 @@ permalink: /jwt-analyzer/
 
 #jwtInput:focus {
   outline: none;
-  border-color: #007acc;
+  border-color: var(--blue);
 }
 
 .json-output {
-  background: #1e1e1e;
-  color: #d4d4d4;
+  background: var(--code-bg);
+  color: var(--rule);
   padding: 15px;
   border-radius: 4px;
   overflow-x: auto;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.4;
   margin-bottom: 15px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--rule);
   max-height: 300px;
   overflow-y: auto;
 }
@@ -136,13 +114,13 @@ permalink: /jwt-analyzer/
   background: #fff;
   padding: 15px;
   border-radius: 4px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--rule);
 }
 
 .verification-section {
   margin-top: 20px;
   padding-top: 15px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--rule);
 }
 
 .input-group {
@@ -153,58 +131,17 @@ permalink: /jwt-analyzer/
   display: block;
   margin-bottom: 5px;
   font-weight: 600;
-  color: #333;
+  color: var(--ink);
 }
 
 .input-group textarea {
   width: 100%;
   padding: 8px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--rule);
   border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   box-sizing: border-box;
-}
-
-.button-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
-}
-
-.btn {
-  padding: 10px 20px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-
-.btn-primary {
-  background: #007acc;
-}
-
-.btn-secondary {
-  background: #28a745;
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-
-.btn:hover {
-  opacity: 0.8;
-  transform: translateY(-1px);
-}
-
-.btn:active {
-  transform: translateY(1px);
 }
 
 .status-message {
@@ -215,28 +152,28 @@ permalink: /jwt-analyzer/
 }
 
 .status-success {
-  background: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
+  background: var(--ok-tint);
+  color: var(--ok);
+  border: 1px solid var(--ok-rule);
 }
 
 .status-error {
-  background: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
+  background: var(--ng-tint);
+  color: var(--ng);
+  border: 1px solid var(--ng-rule);
 }
 
 .status-warning {
-  background: #fff3cd;
-  color: #856404;
-  border: 1px solid #ffeaa7;
+  background: var(--warn-tint);
+  color: var(--warn);
+  border: 1px solid var(--warn-tint);
 }
 
 .analysis-section {
   background: #fff;
   padding: 12px;
   border-radius: 4px;
-  border-left: 4px solid #007acc;
+  border-left: 4px solid var(--blue);
   margin-top: 10px;
 }
 
@@ -244,28 +181,28 @@ permalink: /jwt-analyzer/
   background: #fff;
   padding: 15px;
   border-radius: 4px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--rule);
 }
 
 .security-warning {
-  background: #fff3cd;
-  border-left: 4px solid #ffc107;
+  background: var(--warn-tint);
+  border-left: 4px solid var(--warn-strong);
   padding: 10px 15px;
   margin: 10px 0;
   border-radius: 0 4px 4px 0;
 }
 
 .security-danger {
-  background: #f8d7da;
-  border-left: 4px solid #dc3545;
+  background: var(--ng-tint);
+  border-left: 4px solid var(--ng);
   padding: 10px 15px;
   margin: 10px 0;
   border-radius: 0 4px 4px 0;
 }
 
 .security-good {
-  background: #d4edda;
-  border-left: 4px solid #28a745;
+  background: var(--ok-tint);
+  border-left: 4px solid var(--ok);
   padding: 10px 15px;
   margin: 10px 0;
   border-radius: 0 4px 4px 0;
@@ -278,46 +215,22 @@ permalink: /jwt-analyzer/
 }
 
 .verification-success {
-  background: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
+  background: var(--ok-tint);
+  color: var(--ok);
+  border: 1px solid var(--ok-rule);
 }
 
 .verification-error {
-  background: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
-}
-
-.info-section {
-  background: #e7f3ff;
-  padding: 20px;
-  border-radius: 8px;
-  border-left: 4px solid #007acc;
-  margin-top: 30px;
-}
-
-.info-section h4 {
-  margin-top: 0;
-  color: #333;
-}
-
-.info-section ul {
-  margin-bottom: 0;
+  background: var(--ng-tint);
+  color: var(--ng);
+  border: 1px solid var(--ng-rule);
 }
 
 @media (max-width: 768px) {
-  .button-group {
-    flex-direction: column;
-  }
-  
-  .btn {
-    width: 100%;
-  }
-  
   .json-output {
-    font-size: 12px;
+  font-size: 12px;
   }
+
 }
 </style>
 

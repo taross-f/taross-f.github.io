@@ -7,7 +7,7 @@ permalink: /unicode-converter/
 
 <div class="unicode-converter">
   <div class="tool-section">
-    <h3 data-i18n="apps.unicode_converter.encode_section">📤 テキスト → Unicode</h3>
+    <h3 data-i18n="apps.unicode_converter.encode_section">テキスト → Unicode</h3>
     <textarea id="textInput" data-i18n-placeholder="apps.unicode_converter.encode_placeholder" placeholder="変換するテキストを入力してください..." rows="6"></textarea>
     <div class="format-group">
       <label><span data-i18n="apps.unicode_converter.format_label">出力形式:</span></label>
@@ -29,7 +29,7 @@ permalink: /unicode-converter/
   </div>
 
   <div class="tool-section">
-    <h3 data-i18n="apps.unicode_converter.decode_section">📥 Unicode → テキスト</h3>
+    <h3 data-i18n="apps.unicode_converter.decode_section">Unicode → テキスト</h3>
     <textarea id="unicodeInput" data-i18n-placeholder="apps.unicode_converter.decode_placeholder" placeholder="こんにちは や U+1F600 など" rows="6"></textarea>
     <div class="button-group">
       <button id="decodeBtn" class="btn btn-primary" data-i18n="apps.unicode_converter.decode_btn">テキストに変換</button>
@@ -38,7 +38,7 @@ permalink: /unicode-converter/
   </div>
 
   <div class="tool-section">
-    <h3 data-i18n="apps.unicode_converter.result_section">📋 結果</h3>
+    <h3 data-i18n="apps.unicode_converter.result_section">結果</h3>
     <textarea id="resultOutput" data-i18n-placeholder="apps.unicode_converter.result_placeholder" placeholder="結果がここに表示されます..." rows="6" readonly></textarea>
     <div class="button-group">
       <button id="copyResultBtn" class="btn" data-i18n="common.copy_result">結果をコピー</button>
@@ -47,7 +47,7 @@ permalink: /unicode-converter/
   </div>
 
   <div class="info-section">
-    <h4 data-i18n="apps.unicode_converter.about_title">💡 Unicodeについて</h4>
+    <h4 data-i18n="apps.unicode_converter.about_title">Unicodeについて</h4>
     <p data-i18n="apps.unicode_converter.about_text">Unicodeは、世界中のあらゆる文字をコンピュータで一貫して表現するための文字符号化標準です。主な用途：</p>
     <ul class="use-cases-list">
       <li data-i18n="apps.unicode_converter.use_cases.0">プログラム中の特殊文字の埋め込み</li>
@@ -64,44 +64,6 @@ permalink: /unicode-converter/
   margin: 0;
 }
 
-.tool-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-
-.tool-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
-}
-
-.tool-section textarea {
-  width: 100%;
-  padding: 12px;
-  border: 2px solid #ddd;
-  border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 14px;
-  line-height: 1.5;
-  resize: vertical;
-  box-sizing: border-box;
-  margin-bottom: 15px;
-}
-
-.tool-section textarea:focus {
-  outline: none;
-  border-color: #007acc;
-}
-
-.tool-section textarea[readonly] {
-  background-color: #f8f9fa;
-  color: #333;
-}
-
 .format-group {
   display: flex;
   align-items: center;
@@ -112,12 +74,12 @@ permalink: /unicode-converter/
 
 .format-group label {
   font-weight: 500;
-  color: #333;
+  color: var(--ink);
 }
 
 .format-group select {
   padding: 8px 12px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
   font-size: 14px;
   background: #fff;
@@ -125,80 +87,9 @@ permalink: /unicode-converter/
 
 .format-group select:focus {
   outline: none;
-  border-color: #007acc;
+  border-color: var(--blue);
 }
 
-.button-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.btn {
-  padding: 10px 20px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s ease;
-}
-
-.btn-primary {
-  background: #007acc;
-}
-
-.btn:hover {
-  opacity: 0.8;
-}
-
-.btn:active {
-  transform: translateY(1px);
-}
-
-.info-section {
-  background: #e7f3ff;
-  padding: 20px;
-  border-radius: 8px;
-  border-left: 4px solid #007acc;
-}
-
-.info-section h4 {
-  margin-top: 0;
-  color: #333;
-}
-
-.info-section ul {
-  margin-bottom: 0;
-}
-
-.error {
-  color: #dc3545;
-  background: #f8d7da;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-.success {
-  color: #155724;
-  background: #d4edda;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-@media (max-width: 768px) {
-  .button-group {
-    flex-direction: column;
-  }
-
-  .btn {
-    width: 100%;
-  }
-}
 </style>
 
 <script>

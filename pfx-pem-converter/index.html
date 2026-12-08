@@ -7,12 +7,12 @@ permalink: /pfx-pem-converter/
 
 <div class="pfx-pem-converter">
   <div class="security-notice">
-    <strong data-i18n="common.security_warning">⚠️ セキュリティ注意:</strong>
+    <strong data-i18n="common.security_warning">セキュリティ注意:</strong>
     <span data-i18n="common.browser_only">このツールはブラウザ内でのみ動作し、データは外部に送信されません。</span>
   </div>
 
   <div class="tool-section">
-    <h3 data-i18n="apps.pfx_pem_converter.pfx_to_pem_section">📤 PFX/P12 → PEM</h3>
+    <h3 data-i18n="apps.pfx_pem_converter.pfx_to_pem_section">PFX/P12 → PEM</h3>
     <div class="input-group">
       <label for="pfxFile" data-i18n="apps.pfx_pem_converter.pfx_file_label">PFX/P12ファイルを選択</label>
       <input type="file" id="pfxFile" accept=".pfx,.p12" />
@@ -29,7 +29,7 @@ permalink: /pfx-pem-converter/
   </div>
 
   <div class="tool-section">
-    <h3 data-i18n="apps.pfx_pem_converter.pem_to_pfx_section">📥 PEM → PFX/P12</h3>
+    <h3 data-i18n="apps.pfx_pem_converter.pem_to_pfx_section">PEM → PFX/P12</h3>
     <div class="input-group">
       <label for="pemCert" data-i18n="apps.pfx_pem_converter.pem_cert_label">証明書 (Certificate, PEM)</label>
       <textarea id="pemCert" data-i18n-placeholder="apps.pfx_pem_converter.pem_cert_placeholder" placeholder="-----BEGIN CERTIFICATE-----..." rows="6"></textarea>
@@ -54,7 +54,7 @@ permalink: /pfx-pem-converter/
   </div>
 
   <div class="info-section">
-    <h4 data-i18n="apps.pfx_pem_converter.about_title">💡 PFX/PEMについて</h4>
+    <h4 data-i18n="apps.pfx_pem_converter.about_title">PFX/PEMについて</h4>
     <p data-i18n="apps.pfx_pem_converter.about_text">PFX/P12（PKCS#12）は証明書と秘密鍵をひとつのファイルにまとめてパスワードで保護するバイナリ形式、PEMはBase64エンコードされたテキスト形式です。主な用途：</p>
     <ul class="use-cases-list">
       <li data-i18n="apps.pfx_pem_converter.use_cases.0">Webサーバ（Apache/Nginx）への証明書インストール</li>
@@ -72,27 +72,12 @@ permalink: /pfx-pem-converter/
 }
 
 .security-notice {
-  background: #fff3cd;
-  color: #856404;
+  background: var(--warn-tint);
+  color: var(--warn);
   padding: 12px 16px;
   border-radius: 4px;
-  border: 1px solid #ffeeba;
+  border: 1px solid var(--warn-tint);
   margin-bottom: 20px;
-}
-
-.tool-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-
-.tool-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
 }
 
 .input-group {
@@ -102,7 +87,7 @@ permalink: /pfx-pem-converter/
 .input-group label {
   display: block;
   margin-bottom: 5px;
-  color: #333;
+  color: var(--ink);
   font-weight: 500;
 }
 
@@ -111,9 +96,9 @@ permalink: /pfx-pem-converter/
 .input-group textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   box-sizing: border-box;
 }
@@ -126,38 +111,7 @@ permalink: /pfx-pem-converter/
 .input-group input:focus,
 .input-group textarea:focus {
   outline: none;
-  border-color: #007acc;
-}
-
-.button-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
-}
-
-.btn {
-  padding: 10px 20px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s ease;
-}
-
-.btn-primary {
-  background: #007acc;
-}
-
-.btn:hover {
-  opacity: 0.8;
-}
-
-.btn:active {
-  transform: translateY(1px);
+  border-color: var(--blue);
 }
 
 .result-area {
@@ -168,14 +122,14 @@ permalink: /pfx-pem-converter/
 
 .result-block {
   background: #fff;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
   padding: 12px;
 }
 
 .result-block h4 {
   margin: 0 0 8px;
-  color: #333;
+  color: var(--ink);
   font-size: 14px;
   display: flex;
   justify-content: space-between;
@@ -187,14 +141,14 @@ permalink: /pfx-pem-converter/
 .result-block textarea {
   width: 100%;
   padding: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--rule);
   border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.4;
   resize: vertical;
   box-sizing: border-box;
-  background: #f8f9fa;
+  background: var(--paper-tint);
 }
 
 .result-actions {
@@ -208,47 +162,6 @@ permalink: /pfx-pem-converter/
   font-size: 12px;
 }
 
-.info-section {
-  background: #e7f3ff;
-  padding: 20px;
-  border-radius: 8px;
-  border-left: 4px solid #007acc;
-}
-
-.info-section h4 {
-  margin-top: 0;
-  color: #333;
-}
-
-.info-section ul {
-  margin-bottom: 0;
-}
-
-.error {
-  color: #dc3545;
-  background: #f8d7da;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-.success {
-  color: #155724;
-  background: #d4edda;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-@media (max-width: 768px) {
-  .button-group {
-    flex-direction: column;
-  }
-
-  .button-group .btn {
-    width: 100%;
-  }
-}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js" defer></script>

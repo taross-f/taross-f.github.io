@@ -1,132 +1,68 @@
 ---
 ---
 
-//
-// IMPORTS
-//
-
 @import "reset";
 @import "variables";
-// Syntax highlighting @import is at the bottom of this file
 
-/**************/
-/* BASE RULES */
-/**************/
+/********/
+/* BASE */
+/********/
+
+// ページ内の <style>（ツールページなど）から同じ色を参照するための変数
+:root {
+  --ink: #{$ink};
+  --pencil: #{$pencil};
+  --rule: #{$rule};
+  --paper: #{$paper};
+  --paper-tint: #{$paper-tint};
+  --blue: #{$blue};
+  --blue-deep: #{$blue-deep};
+  --blue-tint: #{$blue-tint};
+  --marker: #{$marker};
+  --code-bg: #{$code-bg};
+  --ok: #{$ok};
+  --ok-tint: #{$ok-tint};
+  --ok-rule: #{$ok-rule};
+  --ng: #{$ng};
+  --ng-tint: #{$ng-tint};
+  --ng-rule: #{$ng-rule};
+  --warn: #{$warn};
+  --warn-tint: #{$warn-tint};
+  --warn-strong: #{$marker};
+  --font-mono: #{$font-mono};
+}
 
 html {
   font-size: 100%;
-  scroll-behavior: smooth;
-}
-
-/* GPU加速とちらつき防止 */
-.posts > .post,
-.wrapper-masthead,
-.wrapper-footer,
-nav a {
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  -webkit-perspective: 1000;
-  perspective: 1000;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: #f6f8ff;
-  background-image:
-    radial-gradient(ellipse at top left, rgba(102, 126, 234, 0.18), transparent 55%),
-    radial-gradient(ellipse at top right, rgba(236, 72, 153, 0.14), transparent 55%),
-    radial-gradient(ellipse at bottom, rgba(56, 189, 248, 0.18), transparent 60%),
-    linear-gradient(180deg, #f8fafc 0%, #eef2ff 60%, #e0e7ff 100%);
-  background-attachment: fixed;
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
-  color: #2d3748;
-  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  background: $paper;
+  color: $ink;
+  font-family: $font-sans;
+  font-size: 1.0625rem; // 17px
+  line-height: 1.95;
+  font-feature-settings: "palt" 0;
+  -webkit-font-smoothing: antialiased;
 }
 
-.bg-fx {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.bg-fx__blob {
-  position: absolute;
-  width: 60vmax;
-  height: 60vmax;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.55;
-  mix-blend-mode: screen;
-  will-change: transform;
-  animation: blobFloat 22s ease-in-out infinite alternate;
-}
-
-.bg-fx__blob--a {
-  top: -20vmax;
-  left: -15vmax;
-  background: radial-gradient(circle at 30% 30%, #a78bfa, #{$brand-indigo} 60%, transparent 70%);
-}
-
-.bg-fx__blob--b {
-  top: 20vh;
-  right: -20vmax;
-  background: radial-gradient(circle at 60% 40%, #f472b6, #{$brand-pink} 55%, transparent 70%);
-  animation-duration: 28s;
-  animation-delay: -6s;
-}
-
-.bg-fx__blob--c {
-  bottom: -25vmax;
-  left: 10vw;
-  background: radial-gradient(circle at 50% 50%, #38bdf8, #0ea5e9 55%, transparent 70%);
-  animation-duration: 32s;
-  animation-delay: -12s;
-}
-
-.bg-fx__grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(99, 102, 241, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 0%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 0%, transparent 75%);
-}
-
-.bg-fx__particles {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-@keyframes blobFloat {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(4vw, -3vh, 0) scale(1.08); }
-  100% { transform: translate3d(-3vw, 4vh, 0) scale(0.95); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bg-fx__blob { animation: none; }
-}
-
-// blur + screen blend on a 60vmax element tanks mobile FPS — drop one blob and soften the grid.
-@include mobile {
-  .bg-fx__blob { filter: blur(50px); }
-  .bg-fx__blob--c { display: none; }
-  .bg-fx__grid { opacity: 0.5; }
+main {
+  flex: 1 0 auto;
 }
 
 .container {
-  margin: 0 auto;
-  max-width: 1200px;
-  padding: 0 20px;
   width: 100%;
+  max-width: $wide;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+
+  @include mobile {
+    padding: 0 1.125rem;
+  }
 }
 
 h1,
@@ -135,91 +71,37 @@ h3,
 h4,
 h5,
 h6 {
-  color: $darkerGray;
-  font-weight: bold;
-
-  line-height: 1.7;
-  margin: 2.5em 0 1em;
-  padding: 2px 0;
-
-  @include mobile {
-    line-height: 1.4;
-    margin: 2em 0 0.8em;
-  }
-}
-
-article h1 {
-  margin-bottom: 15px;
-  margin-top: 0;
-  line-height: 1.3;
-  padding: 0;
-}
-
-h1 {
-  font-size: 28px;
-  color: #2d3748;
-  margin-bottom: 20px;
-}
-
-h2 {
-  font-size: 24px;
-  font-weight: 600;
-  color: #2d3748;
-  margin-top: 3em;
-  margin-bottom: 1em;
-}
-
-h3 {
-  font-size: 18px;
-  margin-bottom: 0.8em;
-}
-
-h4 {
-  font-size: 16px;
-  color: $gray;
-}
-
-h6 {
-  margin: 0.5em;
-  font-weight: normal;
-  overflow: hidden;
+  color: $ink;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 p {
-  margin: 1.2em 0;
-  line-height: 1.8;
-  color: #4a5568;
-  font-size: 16px;
+  margin: 1.1em 0;
 }
 
 a {
   color: $blue;
-  text-decoration: none;
-  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgba($blue, 0.45);
+
+  &:hover {
+    color: $blue-deep;
+    text-decoration-color: currentColor;
+  }
 }
 
-ul {
-  margin: 1.2em 0;
-  list-style-type: none;
-  padding-left: 5px;
+:focus-visible {
+  outline: 2px solid $blue;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
-ol {
-  margin: 1.2em 0;
-  list-style-type: decimal;
-  padding-left: 20px;
-}
-
-ol ul,
-ul ol,
-ul ul,
-ol ol {
-  margin: 0;
-}
-
-ul ul,
-ol ul {
-  list-style-type: circle;
+strong,
+b {
+  font-weight: 700;
 }
 
 em,
@@ -227,619 +109,713 @@ i {
   font-style: italic;
 }
 
-strong,
-b {
-  font-weight: bold;
-}
-
 img {
   max-width: 100%;
+  height: auto;
 }
 
-table,
-tr,
-td,
-th {
-  border: 2px $lightGray solid;
+::selection {
+  background: $marker;
+  color: $ink;
 }
 
-// Fixes images in popup boxes from Google Translate
 .gmnoprint img {
   max-width: none;
-}
-
-.date {
-  color: #718096;
-  float: right;
-  font-size: 14px;
-  font-weight: 500;
-  margin-top: 8px;
-}
-
-// Specify the color of the selection
-::-moz-selection {
-  color: #fff;
-  background: $Beko-Rebranding-Concept-3-hex;
-}
-::selection {
-  color: #fff;
-  background: $Beko-Rebranding-Concept-3-hex;
-}
-
-// Nicolas Gallagher's micro clearfix hack
-// http://nicolasgallagher.com/micro-clearfix-hack/
-.clearfix:before,
-.clearfix:after {
-  content: " ";
-  display: table;
-}
-
-.clearfix:after {
-  clear: both;
-}
-
-/*********************/
-/* LAYOUT / SECTIONS */
-/*********************/
-
-//
-// .masthead
-//
-
-.wrapper-masthead {
-  margin-bottom: 60px;
-  backdrop-filter: blur(10px);
-  background: rgba(255, 255, 255, 0.85);
-  border-bottom: 1px solid rgba(203, 213, 224, 0.3);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
-  will-change: transform;
-}
-
-.masthead {
-  padding: 30px 0;
-
-  @include mobile {
-    text-align: center;
-    padding: 20px 0;
-  }
-}
-
-.site-avatar {
-  float: left;
-  width: 70px;
-  height: 70px;
-  margin-right: 15px;
-
-  @include mobile {
-    display: block;
-    margin: 0 auto;
-  }
-
-  img {
-    border-radius: 5px;
-  }
-}
-
-.site-info {
-  float: left;
-
-  @include mobile {
-    display: block;
-    margin: 0 10px;
-  }
-}
-
-.site-name {
-  margin: 0;
-  cursor: pointer;
-  font-weight: 800;
-  font-size: 32px;
-  letter-spacing: 1px;
-
-  a {
-    background: linear-gradient(120deg, #{$brand-indigo} 0%, #{$brand-pink} 50%, #{$brand-cyan} 100%);
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    animation: gradientShift 8s ease infinite;
-  }
-}
-
-@keyframes gradientShift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.site-description {
-  margin: -5px 0 0 0;
-  color: #4a5568;
-  font-size: 18px;
-  font-weight: 400;
-
-  @include mobile {
-    margin: 3px 0;
-  }
-}
-.tag {
-  font-size: 14px;
-  float: left;
-  margin-bottom: 15px;
-  
-  @include mobile {
-    font-size: 12px;
-  }
-  
-  a {
-    display: inline-block;
-    padding: 6px 12px;
-    margin-right: 8px;
-    margin-bottom: 5px;
-    color: #667eea;
-    background: rgba(102, 126, 234, 0.1);
-    border: 1px solid rgba(102, 126, 234, 0.2);
-    border-radius: 15px;
-    text-decoration: none;
-    font-weight: 500;
-    transition: all 0.3s ease;
-    
-    &:hover {
-      background: rgba(102, 126, 234, 0.2);
-      transform: translateY(-1px);
-    }
-  }
-}
-
-.meta {
-  overflow: hidden;
-}
-
-nav {
-  float: right;
-  margin-top: 23px;
-  font-size: 18px;
-
-  @include mobile {
-    float: none;
-    margin-top: 15px;
-    display: block;
-    font-size: 16px;
-  }
-
-  a {
-    margin-left: 30px;
-    color: #4a5568;
-    text-align: right;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    text-decoration: none;
-    padding: 8px 16px;
-    border-radius: 25px;
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    backdrop-filter: blur(5px);
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(203, 213, 224, 0.3);
-    will-change: transform;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.9);
-      color: #2d3748;
-      transform: translate3d(0, -2px, 0);
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    }
-
-    @include mobile {
-      margin: 5px 10px;
-      display: inline-block;
-    }
-  }
-}
-
-nav.breadcrumb {
-  margin-top: 0;
-  a {
-    margin-right: 16px;
-
-    @include mobile {
-      margin: 5px 10px;
-    }
-  }
-}
-
-
-//
-// .main
-//
-
-.posts > .post {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-  padding: 25px 30px;
-  margin-bottom: 25px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(203, 213, 224, 0.2);
-  will-change: transform;
-
-  // 浮き上がり（transform）は後段の .posts > .post.is-visible:hover で指定
-  &:hover {
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
-    background: rgba(255, 255, 255, 0.95);
-  }
-}
-
-.posts > .post:last-child {
-  margin-bottom: 30px;
-}
-
-.post {
-  blockquote {
-    color: $gray;
-    font-size: inherit;
-    font-style: italic;
-  }
-
-  .comments {
-    margin-top: 10px;
-  }
-
-  .read-more {
-    display: inline-block;
-    margin-top: 20px;
-    padding: 12px 24px;
-    background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
-    color: white;
-    text-decoration: none;
-    border-radius: 25px;
-    font-weight: 500;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(66, 153, 225, 0.3);
-
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(66, 153, 225, 0.5);
-      color: white;
-      background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
-    }
-  }
-}
-
-.entry {
-  margin: 1.5em 0;
-  line-height: 1.8;
-  
-  > p:first-child {
-    margin-top: 0;
-  }
-  
-  > p:last-child {
-    margin-bottom: 0;
-  }
-  
-  // 記事内の見出しの余白を調整
-  h1, h2, h3, h4, h5, h6 {
-    margin-top: 3em;
-    margin-bottom: 1em;
-    
-    // 記事の最初の見出しは上の余白を少なくする
-    &:first-child {
-      margin-top: 1em;
-    }
-  }
-  
-  h1 {
-    margin-top: 3.5em;
-    margin-bottom: 1.2em;
-  }
-  
-  h3 {
-    margin-top: 2.5em;
-    margin-bottom: 0.8em;
-  }
-  
-  h4, h5, h6 {
-    margin-top: 2em;
-    margin-bottom: 0.6em;
-  }
-  
-  ul {
-    list-style-type: disc;
-    padding-left: 1.5em;
-  }
-
-  li {
-    margin: 0.5em 0;
-  }
-  
-  blockquote {
-    margin: 1.5em 0;
-    padding: 1em 1.5em;
-    background: rgba(66, 153, 225, 0.05);
-    border-left: 4px solid #4299e1;
-    border-radius: 0 8px 8px 0;
-    
-    p {
-      margin: 0.5em 0;
-      
-      &:first-child {
-        margin-top: 0;
-      }
-      
-      &:last-child {
-        margin-bottom: 0;
-      }
-    }
-  }
-
-  // 記事内テーブル
-  // display:block + overflow-x で、横幅の広い表はスマホで表ごと横スクロールさせる
-  table {
-    display: block;
-    width: max-content;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    margin: 1.8em 0;
-    border: 1px solid #e2e8f0;
-    border-collapse: separate;
-    border-spacing: 0;
-    border-radius: 10px;
-    background: #fff;
-    font-size: 0.92em;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.6;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  }
-
-  tr,
-  th,
-  td {
-    border: none;
-  }
-
-  th,
-  td {
-    padding: 0.65em 1.1em;
-    border-bottom: 1px solid #edf2f7;
-    vertical-align: top;
-  }
-
-  th + th,
-  td + td {
-    border-left: 1px solid #edf2f7;
-  }
-
-  thead th {
-    background: rgba(66, 153, 225, 0.08);
-    color: #2c5282;
-    font-weight: 600;
-    white-space: nowrap;
-    border-bottom: 2px solid rgba(66, 153, 225, 0.35);
-  }
-
-  // kramdown は列揃えを style="text-align" で出すので、未指定時のみ左揃え
-  th:not([style]),
-  td:not([style]) {
-    text-align: left;
-  }
-
-  tbody tr:nth-child(even) {
-    background: #f4f7fb;
-  }
-
-  tbody tr:hover {
-    background: rgba(66, 153, 225, 0.05);
-  }
-
-  tbody tr:last-child td {
-    border-bottom: none;
-  }
-
-  // 表内のインラインコードは少し小さく
-  td code,
-  th code {
-    font-size: 0.9em;
-  }
-
-  @include mobile {
-    table {
-      font-size: 0.85em;
-    }
-
-    th,
-    td {
-      padding: 0.55em 0.8em;
-    }
-  }
-}
-
-.wrapper-footer {
-  margin-top: 80px;
-  backdrop-filter: blur(20px);
-  background: rgba(255, 255, 255, 0.6);
-  border-top: 1px solid rgba(203, 213, 224, 0.3);
-}
-
-footer {
-  padding: 30px 0;
-  text-align: center;
-  color: #4a5568;
-}
-
-/* Share Bar */
-#share-bar {
-  font-size: 20px;
-  margin-top: 30px;
-  margin-bottom: 30px;
-}
-
-/* Title */
-#share-bar h4 {
-  margin-top: 10px;
-  margin-bottom: 10px;
-  font-weight: 500;
 }
 
 iframe {
   vertical-align: bottom;
 }
 
-.pager .pagination {
-  margin: 40px 0;
-  text-align: center;
-  li {
-    display: inline-block;
-    margin: 0 5px;
-    width: 45px;
-    height: 45px;
-    text-align: center;
-    position: relative;
-    border-radius: 50%;
-    backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-    
+// 「=>」はサイト名の一部。等幅で青インク。
+.arrow {
+  font-family: $font-mono;
+  font-weight: 500;
+  color: $blue;
+  letter-spacing: -0.04em;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.25rem 0.75rem;
+  background: $marker;
+  color: $ink;
+  z-index: 10;
+
+  &:focus {
+    top: 0.75rem;
+  }
+}
+
+/************/
+/* MASTHEAD */
+/************/
+
+.masthead {
+  border-bottom: 1px solid $rule;
+}
+
+.masthead__inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.125rem;
+}
+
+.site-name {
+  font-family: $font-mono;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1;
+  color: $ink;
+  text-decoration: none;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.9375rem;
+
+  a {
+    color: $pencil;
+    text-decoration: none;
+    line-height: 1.3;
+    padding: 0 0.125rem;
+
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      color: $ink;
     }
-    
-    a {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: #4a5568;
-      font-weight: 500;
-      transition: all 0.3s ease;
-      
-      span {
-        font-size: 16px;
-      }
+
+    &[aria-current="page"] {
+      color: $ink;
+      background: linear-gradient(transparent 58%, $marker 58%);
+    }
+  }
+
+  @include mobile {
+    gap: 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+/**********/
+/* FOOTER */
+/**********/
+
+.site-footer {
+  margin-top: 6rem;
+  border-top: 1px solid $rule;
+  color: $pencil;
+  font-size: 0.875rem;
+}
+
+.site-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.site-footer__name {
+  margin: 0;
+}
+
+.site-footer__links {
+  display: flex;
+  gap: 0.75rem;
+
+  a {
+    display: inline-flex;
+    line-height: 0;
+  }
+
+  .svg-icon {
+    width: 28px;
+    height: 28px;
+    background-size: contain;
+    filter: grayscale(1);
+    opacity: 0.55;
+  }
+
+  a:hover .svg-icon,
+  a:focus-visible .svg-icon {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+/*********/
+/* INTRO */
+/*********/
+
+// トップの冒頭。サイトの説明「日々 => メモ」をそのまま大きく組む。
+.intro {
+  padding: 4.5rem 0 3.5rem;
+
+  @include mobile {
+    padding: 2.75rem 0 2.25rem;
+  }
+}
+
+.intro__title {
+  margin: 0;
+  font-size: clamp(2.75rem, 9vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+
+  .arrow {
+    display: inline-block;
+    margin: 0 0.08em;
+    font-weight: 400;
+  }
+}
+
+.intro__lead {
+  max-width: 32rem;
+  margin: 1.25rem 0 0;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.85;
+  color: $pencil;
+}
+
+/**************/
+/* POST INDEX */
+/**************/
+
+// 年ごとに「日付 => タイトル」を並べる。
+.year {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: 2rem;
+  padding: 2.25rem 0 1rem;
+  border-top: 1px solid $rule;
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 1.75rem;
+  }
+}
+
+.post-index > .year:first-child {
+  // 2ページ目以降は intro が無いので上に余白を取る
+  margin-top: 1rem;
+}
+
+.year__label {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: $pencil;
+  font-variant-numeric: tabular-nums;
+
+  @include mobile {
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+}
+
+.year__posts,
+.related__posts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 44rem;
+}
+
+// 日付・矢印・タイトルの3列。抜粋とタグはタイトルの列に置いて頭をそろえる。
+.entry-row {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  column-gap: 0.75rem;
+  margin: 0 0 1.75rem;
+}
+
+.entry-row__link {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  color: $ink;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: $ink;
+
+    .entry-row__arrow {
+      transform: translateX(0.3em);
+    }
+
+    .entry-row__title {
+      background-size: 100% 100%;
     }
   }
 }
 
-.pager .pagination li a:hover,
-.pager .pagination li a.active {
-  color: #fff;
+.entry-row__date {
+  color: $pencil;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.pager .pagination li:hover,
-.pager .pagination li:has(a.active) {
-  background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
-  color: #fff;
+.entry-row__arrow {
+  font-family: $font-mono;
+  font-size: 0.9375rem;
+  color: $blue;
+  transition: transform 0.18s ease-out;
 }
 
-@media only screen and (max-width: 767px) {
-  .container {
-    padding: 0 15px;
-  }
+// マーカーを引く。背景のグラデーションを横に伸ばす。
+.entry-row__title {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.6;
+  background-image: linear-gradient(transparent 62%, $marker 62%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 0.25s ease-out;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
-  .posts > .post {
-    padding: 25px 20px;
-    margin-bottom: 20px;
-    border-radius: 15px;
-  }
+.entry-row__excerpt,
+.entry-row__tags {
+  grid-column: 3;
 
-  .wrapper-masthead {
-    margin-bottom: 40px;
+  @include mobile {
+    grid-column: 1 / -1;
   }
+}
 
-  .site-name {
-    font-size: 26px;
-  }
+.entry-row__excerpt {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: $pencil;
+}
 
-  .site-description {
-    font-size: 16px;
-  }
+.entry-row__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+  list-style: none;
+  margin-top: 0.25rem;
+  margin-bottom: 0;
+  padding: 0;
+  font-size: 0.8125rem;
 
-  nav a {
-    padding: 6px 12px;
-  }
+  a {
+    color: $pencil;
+    text-decoration: none;
 
-  h1 {
-    font-size: 24px;
-  }
-
-  h2 {
-    font-size: 20px;
-    margin-top: 2.5em;
-  }
-  
-  h3 {
-    margin-top: 2em;
-  }
-  
-  .entry {
-    h1, h2, h3, h4, h5, h6 {
-      margin-top: 2.5em;
-      margin-bottom: 0.8em;
-      
-      &:first-child {
-        margin-top: 0.8em;
-      }
+    &::before {
+      content: "#";
+      color: rgba($blue, 0.7);
+      margin-right: 0.1em;
     }
-    
-    h1 {
-      margin-top: 3em;
-      margin-bottom: 1em;
-    }
-    
-    h3 {
-      margin-top: 2em;
-      margin-bottom: 0.6em;
+
+    &:hover {
+      color: $blue;
+      text-decoration: underline;
     }
   }
+}
 
-  .pager .pagination li {
+.related .entry-row,
+.tag-section .entry-row {
+  margin-bottom: 0.875rem;
+}
+
+.related .entry-row__title,
+.tag-section .entry-row__title {
+  font-size: 1rem;
+}
+
+@include mobile {
+  .entry-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry-row__link {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.125rem;
+  }
+
+  .entry-row__date {
+    grid-column: 1 / -1;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .entry-row__arrow {
     display: none;
   }
 
-  .pager .pagination li.pre,
-  .pager .pagination li.next {
+  .entry-row__title {
+    font-size: 1.0625rem;
+  }
+}
+
+/*********/
+/* PAGER */
+/*********/
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid $rule;
+  font-size: 0.9375rem;
+}
+
+.pager__step {
+  color: $blue;
+
+  &--next {
+    justify-self: end;
+  }
+}
+
+.pager__pages {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+
+  a,
+  span {
     display: inline-block;
-    width: 45%;
-    height: 45px;
-    margin: 0 5px;
-    border-radius: 25px;
+    min-width: 2rem;
+    padding: 0 0.25rem;
+    line-height: 1.4;
+    text-align: center;
   }
 
-  .pager .pagination li.pre a,
-  .pager .pagination li.next a {
-    width: 100%;
-    border-radius: 25px;
+  a {
+    color: $pencil;
+    text-decoration: none;
+
+    &:hover {
+      color: $ink;
+    }
   }
 
-  .pager .pagination li.pre span::after {
-    content: "  Prev";
+  [aria-current="page"] {
+    color: $ink;
+    font-weight: 600;
+    background: linear-gradient(transparent 58%, $marker 58%);
   }
 
-  .pager .pagination li.next span::before {
-    content: "Next  ";
+  @include mobile {
+    display: none;
   }
 }
 
-.related h2 {
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 15px 20px;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+/***********/
+/* ARTICLE */
+/***********/
+
+.article {
+  max-width: $measure;
+  margin: 0 auto;
+  padding-top: 3.5rem;
+
+  @include mobile {
+    padding-top: 2rem;
+  }
 }
 
-@for $i from 1 through 5 {
-  .posts > .post:nth-child(#{$i}) { transition-delay: #{$i * 0.05}s; }
+.article__header {
+  margin-bottom: 2.75rem;
+}
+
+.article__date {
+  margin: 0 0 0.5rem;
+  color: $pencil;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.article__title {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 4.2vw, 2.375rem);
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.article__footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid $rule;
+}
+
+#share-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  line-height: 1;
+}
+
+// 記事本文。Markdown の # は記事内の大見出しとして使われているので h2 と同格に扱う。
+.entry {
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  h1,
+  h2 {
+    margin: 3.25rem 0 1rem;
+    font-size: 1.4375rem;
+    line-height: 1.5;
+  }
+
+  h3 {
+    margin: 2.5rem 0 0.75rem;
+    font-size: 1.1875rem;
+  }
+
+  h4,
+  h5,
+  h6 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.0625rem;
+  }
+
+  ul,
+  ol {
+    margin: 1.1em 0;
+    padding-left: 1.5em;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  ul ul {
+    list-style: circle;
+  }
+
+  li {
+    margin: 0.3em 0;
+  }
+
+  li > ul,
+  li > ol {
+    margin: 0.3em 0;
+  }
+
+  li::marker {
+    color: $pencil;
+  }
+
+  blockquote {
+    margin: 1.75em 0;
+    padding: 0 0 0 1.25em;
+    border-left: 3px solid $blue;
+    color: $pencil;
+
+    p {
+      margin: 0.6em 0;
+    }
+  }
+
+  hr {
+    margin: 3rem 0;
+    border: 0;
+    border-top: 1px solid $rule;
+  }
+
+  img {
+    display: block;
+    margin: 2rem auto;
+  }
+
+  // 表。幅の広い表はスマホで表ごと横スクロールさせる
+  table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 2rem 0;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+  }
+
+  th,
+  td {
+    padding: 0.5em 1em;
+    border-bottom: 1px solid $rule;
+    vertical-align: top;
+  }
+
+  th:not([style]),
+  td:not([style]) {
+    text-align: left;
+  }
+
+  thead th {
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 2px solid $ink;
+  }
+
+  td code,
+  th code {
+    font-size: 0.85em;
+  }
+
+  @include mobile {
+    h1,
+    h2 {
+      font-size: 1.3125rem;
+      margin-top: 2.75rem;
+    }
+
+    table {
+      font-size: 0.875rem;
+    }
+  }
+}
+
+/***********/
+/* RELATED */
+/***********/
+
+.related {
+  margin-top: 3.5rem;
+
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1rem;
+    color: $pencil;
+    font-weight: 600;
+  }
+}
+
+/********/
+/* PAGE */
+/********/
+
+// 固定ページ（Apps・Tags・各ツール）
+.page {
+  padding-top: 3rem;
+
+  > h1 {
+    margin: 0 0 2rem;
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+  }
+
+  @include mobile {
+    padding-top: 2rem;
+  }
+
+  > div > h2 {
+    margin: 3rem 0 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $rule;
+    font-size: 1.25rem;
+  }
+
+  > div > h3 {
+    margin: 1.25rem 0 0;
+    font-size: 1.0625rem;
+  }
+
+  > div > h3 + p {
+    margin-top: 0;
+    color: $pencil;
+    font-size: 0.9375rem;
+  }
+}
+
+/********/
+/* TAGS */
+/********/
+
+.tag-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  margin: 0 0 3rem;
+  padding: 0;
+  max-width: 48rem;
+
+  a {
+    color: $ink;
+    text-decoration: none;
+
+    &::before {
+      content: "#";
+      color: $blue;
+      margin-right: 0.1em;
+    }
+
+    &:hover {
+      background: linear-gradient(transparent 62%, $marker 62%);
+    }
+  }
+}
+
+.tag-index__count {
+  margin-left: 0.3em;
+  font-size: 0.8125rem;
+  color: $pencil;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-section {
+  padding: 2rem 0 1rem;
+  border-top: 1px solid $rule;
+  scroll-margin-top: 1rem;
+
+  &:target .tag-section__title {
+    background: linear-gradient(transparent 62%, $marker 62%);
+    display: inline;
+  }
+}
+
+.tag-section__title {
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+}
+
+.tag-section__count {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: $pencil;
 }
 
 // GitHubリポジトリカード
@@ -857,21 +833,18 @@ iframe {
     flex-direction: column;
     gap: 10px;
     min-width: 0;
-    padding: 20px;
-    border-radius: 15px;
-    background: rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(203, 213, 224, 0.35);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    color: #2d3748;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid $rule;
+    border-radius: 4px;
+    background: $paper;
+    color: $ink;
     text-decoration: none;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    line-height: 1.6;
+    transition: border-color 0.18s ease-out;
 
     &:hover,
     &:focus-visible {
-      transform: translateY(-5px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-      background: rgba(255, 255, 255, 0.98);
+      border-color: $blue;
       text-decoration: none;
     }
   }
@@ -885,7 +858,7 @@ iframe {
 
   .repo-card__icon {
     flex: 0 0 auto;
-    color: #718096;
+    color: $pencil;
   }
 
   .repo-card__title {
@@ -900,13 +873,13 @@ iframe {
 
   .repo-card__owner {
     font-weight: 400;
-    color: #718096;
+    color: $pencil;
   }
 
   .repo-card__description {
     font-size: 14px;
     line-height: 1.6;
-    color: #4a5568;
+    color: $pencil;
     overflow-wrap: anywhere;
   }
 
@@ -918,7 +891,7 @@ iframe {
     margin-top: auto;
     padding-top: 4px;
     font-size: 13px;
-    color: #718096;
+    color: $pencil;
   }
 
   .repo-card__lang,
@@ -952,12 +925,7 @@ iframe {
     margin: 20px 0;
 
     .repo-card {
-      padding: 18px;
-      border-radius: 12px;
-
-      &:hover {
-        transform: translateY(-3px);
-      }
+      padding: 1rem;
     }
   }
 }
@@ -997,7 +965,7 @@ iframe {
   .breadcrumb-list .breadcrumb-item a {
     // Reset nav a styles
     margin-left: 0;
-    color: #718096;
+    color: $pencil;
     text-align: initial;
     font-weight: 400;
     letter-spacing: normal;
@@ -1013,7 +981,7 @@ iframe {
     display: inline;
     
     &:hover {
-      color: #4a5568;
+      color: $pencil;
       text-decoration: underline;
       background: none;
       box-shadow: none;
@@ -1033,151 +1001,16 @@ iframe {
   }
 }
 
-.hero {
-  position: relative;
-  text-align: center;
-  padding: 80px 20px 90px;
-  margin-bottom: 40px;
-  overflow: hidden;
-
-  @include mobile {
-    padding: 50px 16px 36px;
-    margin-bottom: 24px;
-  }
-}
-
-.hero__title {
-  margin: 0 auto 18px;
-  max-width: 880px;
-  font-size: clamp(36px, 6vw, 64px);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  background: linear-gradient(120deg, #1e293b 0%, #{$brand-indigo} 35%, #{$brand-pink} 65%, #0ea5e9 100%);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: gradientShift 10s ease infinite;
-}
-
-.hero__subtitle {
-  max-width: 640px;
-  margin: 0 auto 32px;
-  font-size: clamp(15px, 1.6vw, 18px);
-  line-height: 1.7;
-  color: #475569;
-}
-
-.hero__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 28px;
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: 0.4px;
-  color: #fff;
-  background: linear-gradient(120deg, #{$brand-indigo} 0%, #{$brand-pink} 100%);
-  background-size: 200% 200%;
-  border-radius: 999px;
-  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background-position 0.6s ease;
-
-  &:hover {
-    color: #fff;
-    transform: translateY(-2px);
-    background-position: 100% 50%;
-    box-shadow: 0 18px 40px rgba(236, 72, 153, 0.45);
-  }
-
-  &::after {
-    content: "→";
-    transition: transform 0.25s ease;
-  }
-
-  &:hover::after {
-    transform: translateX(4px);
-  }
-}
-
-.hero__scroll {
-  position: absolute;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 22px;
-  height: 36px;
-  border-radius: 12px;
-  border: 2px solid rgba(99, 102, 241, 0.35);
-  opacity: 0.7;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 6px;
-    left: 50%;
-    width: 3px;
-    height: 7px;
-    margin-left: -1.5px;
-    border-radius: 2px;
-    background: #{$brand-indigo};
-    animation: scrollDot 1.6s ease-in-out infinite;
-  }
-
-  @include mobile {
-    display: none;
-  }
-}
-
-@keyframes scrollDot {
-  0% { transform: translateY(0); opacity: 1; }
-  60% { transform: translateY(12px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 0; }
-}
-
-.reveal,
-.posts > .post {
-  opacity: 0;
-  transform: translate3d(0, 28px, 0);
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.3s ease,
-    background-color 0.3s ease;
-}
-
-.reveal.is-visible,
-.posts > .post.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-// 記事カードのホバー時の浮き上がり。
-// .posts > .post.is-visible の transform と詳細度が並ぶと打ち消されるため、
-// :hover を足して上書きする。表示アニメ用の遅延は付けずに素早く反応させる。
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .posts > .post.is-visible:hover {
-    transform: translate3d(0, -5px, 0);
-    transition:
-      opacity 0.7s ease,
-      transform 0.3s ease,
-      box-shadow 0.3s ease,
-      background-color 0.3s ease;
-    transition-delay: 0s;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .posts > .post {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
   }
 }
 
+@import "profile";
+@import "tools";
 @import "svg-icons";
-// Syntax highlighting @import is at the bottom of this file
 @import "highlights";

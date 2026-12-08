@@ -7,7 +7,7 @@ permalink: /timestamp-converter/
 
 <div class="timestamp-converter">
   <div class="tool-section">
-    <h3 data-i18n="apps.timestamp_converter.current_section">⏰ 現在のタイムスタンプ</h3>
+    <h3 data-i18n="apps.timestamp_converter.current_section">現在のタイムスタンプ</h3>
     <div class="current-time-display">
       <div class="time-item">
         <span class="time-label" data-i18n="apps.timestamp_converter.current_unix">Unix timestamp (秒):</span>
@@ -25,7 +25,7 @@ permalink: /timestamp-converter/
   </div>
 
   <div class="tool-section">
-    <h3 data-i18n="apps.timestamp_converter.to_datetime_section">📅 Unix Timestamp → 日時</h3>
+    <h3 data-i18n="apps.timestamp_converter.to_datetime_section">Unix Timestamp → 日時</h3>
     <div class="input-group">
       <label for="unixInput">
         <span data-i18n="apps.timestamp_converter.unix_input_label">Unix Timestamp</span>
@@ -42,7 +42,7 @@ permalink: /timestamp-converter/
   </div>
 
   <div class="tool-section">
-    <h3 data-i18n="apps.timestamp_converter.to_unix_section">🔢 日時 → Unix Timestamp</h3>
+    <h3 data-i18n="apps.timestamp_converter.to_unix_section">日時 → Unix Timestamp</h3>
     <div class="input-group">
       <label for="dateInput" data-i18n="apps.timestamp_converter.date_input_label">日時を入力</label>
       <input type="datetime-local" id="dateInput" />
@@ -56,7 +56,7 @@ permalink: /timestamp-converter/
   </div>
 
   <div class="info-section">
-    <h4 data-i18n="apps.timestamp_converter.about_title">💡 Unix Timestampについて</h4>
+    <h4 data-i18n="apps.timestamp_converter.about_title">Unix Timestampについて</h4>
     <p data-i18n="apps.timestamp_converter.about_text">Unix Timestampは、1970年1月1日 00:00:00 UTC（協定世界時）からの経過秒数を表す数値です。主に以下の用途で使用されます：</p>
     <ul class="use-cases-list">
       <li data-i18n="apps.timestamp_converter.use_cases.0">データベースでの日時保存</li>
@@ -74,33 +74,15 @@ permalink: /timestamp-converter/
   margin: 0;
 }
 
-.tool-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-
-.tool-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
-}
-
 .current-time-display {
-  background: #fff;
-  padding: 15px;
-  border-radius: 4px;
-  border: 2px solid #007acc;
+  padding: 0;
 }
 
 .time-item {
   display: flex;
   justify-content: space-between;
   padding: 8px 0;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid var(--rule);
 }
 
 .time-item:last-child {
@@ -109,13 +91,13 @@ permalink: /timestamp-converter/
 
 .time-label {
   font-weight: 500;
-  color: #666;
+  color: var(--pencil);
 }
 
 .time-value {
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  color: #007acc;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  font-weight: 500;
 }
 
 .input-group {
@@ -125,80 +107,50 @@ permalink: /timestamp-converter/
 .input-group label {
   display: block;
   margin-bottom: 5px;
-  color: #333;
+  color: var(--ink);
   font-weight: 500;
 }
 
 .input-group small {
-  color: #6c757d;
+  color: var(--pencil);
   font-weight: normal;
 }
 
 .input-group input {
   width: 100%;
   padding: 12px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   box-sizing: border-box;
 }
 
 .input-group input:focus {
   outline: none;
-  border-color: #007acc;
-}
-
-.button-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
-}
-
-.btn {
-  padding: 10px 20px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s ease;
-}
-
-.btn-primary {
-  background: #007acc;
-}
-
-.btn:hover {
-  opacity: 0.8;
-}
-
-.btn:active {
-  transform: translateY(1px);
+  border-color: var(--blue);
 }
 
 .result-area {
+  margin-top: 1rem;
   min-height: 60px;
   padding: 15px;
   background: #fff;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.6;
 }
 
 .result-area:empty:before {
   content: attr(data-placeholder);
-  color: #adb5bd;
+  color: var(--pencil);
 }
 
 .result-line {
   padding: 5px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--rule);
 }
 
 .result-line:last-child {
@@ -206,13 +158,13 @@ permalink: /timestamp-converter/
 }
 
 .result-label {
-  color: #666;
+  color: var(--pencil);
   font-weight: 500;
   margin-right: 10px;
 }
 
 .result-value {
-  color: #007acc;
+  color: var(--blue);
   font-weight: 600;
 }
 
@@ -221,57 +173,16 @@ permalink: /timestamp-converter/
   margin-left: 10px;
   padding: 2px 8px;
   font-size: 12px;
-  background: #28a745;
+  background: var(--ok);
   cursor: pointer;
-}
-
-.info-section {
-  background: #e7f3ff;
-  padding: 20px;
-  border-radius: 8px;
-  border-left: 4px solid #007acc;
-}
-
-.info-section h4 {
-  margin-top: 0;
-  color: #333;
-}
-
-.info-section ul {
-  margin-bottom: 10px;
-}
-
-.error {
-  color: #dc3545;
-  background: #f8d7da;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-  border: 1px solid #f5c6cb;
-}
-
-.success {
-  color: #155724;
-  background: #d4edda;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-  border: 1px solid #c3e6cb;
 }
 
 @media (max-width: 768px) {
   .time-item {
-    flex-direction: column;
-    gap: 5px;
+  flex-direction: column;
+  gap: 5px;
   }
 
-  .button-group {
-    flex-direction: column;
-  }
-
-  .btn {
-    width: 100%;
-  }
 }
 </style>
 

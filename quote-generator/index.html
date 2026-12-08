@@ -7,7 +7,7 @@ permalink: /quote-generator/
 
 <div class="quote-generator">
   <div class="tool-section">
-    <h3 data-i18n="apps.quote_generator.input_section">📝 引用文の入力</h3>
+    <h3 data-i18n="apps.quote_generator.input_section">引用文の入力</h3>
     <textarea id="quoteInput" data-i18n-placeholder="apps.quote_generator.quote_placeholder" placeholder="引用文を入力してください..." rows="4"></textarea>
     
     <div class="input-group">
@@ -27,7 +27,7 @@ permalink: /quote-generator/
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.quote_generator.theme_section">🎨 デザインテーマ</h3>
+    <h3 data-i18n="apps.quote_generator.theme_section">デザインテーマ</h3>
     <div class="theme-selector">
       <div class="theme-grid">
         <div class="theme-item" data-theme="classic">
@@ -104,7 +104,7 @@ permalink: /quote-generator/
   </div>
   
   <div class="tool-section">
-    <h3 data-i18n="apps.quote_generator.result_section">🖼️ 生成結果</h3>
+    <h3 data-i18n="apps.quote_generator.result_section">生成結果</h3>
     <div id="imageContainer">
       <div id="placeholder" class="placeholder">
         <p data-i18n="apps.quote_generator.placeholder_text">画像がここに表示されます</p>
@@ -119,7 +119,7 @@ permalink: /quote-generator/
   </div>
   
   <div class="info-section">
-    <h4 data-i18n="apps.quote_generator.about_title">💡 引用画像生成ツールについて</h4>
+    <h4 data-i18n="apps.quote_generator.about_title">引用画像生成ツールについて</h4>
     <p data-i18n="apps.quote_generator.about_text">このツールは、美しい引用画像を生成するためのものです。電子書籍リーダーのような洗練されたデザインで、以下の機能を提供します：</p>
     <ul class="features-list">
       <li data-i18n="apps.quote_generator.features.0">複数行の引用文をサポート</li>
@@ -136,39 +136,6 @@ permalink: /quote-generator/
   margin: 0;
 }
 
-.tool-section {
-  margin-bottom: 30px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-
-.tool-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
-}
-
-.tool-section textarea {
-  width: 100%;
-  padding: 12px;
-  border: 2px solid #ddd;
-  border-radius: 4px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 14px;
-  line-height: 1.5;
-  resize: vertical;
-  box-sizing: border-box;
-  margin-bottom: 15px;
-}
-
-.tool-section textarea:focus {
-  outline: none;
-  border-color: #007acc;
-}
-
 .input-group {
   margin-bottom: 15px;
 }
@@ -177,13 +144,13 @@ permalink: /quote-generator/
   display: block;
   margin-bottom: 5px;
   font-weight: 500;
-  color: #333;
+  color: var(--ink);
 }
 
 .input-group input {
   width: 100%;
   padding: 12px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   border-radius: 4px;
   font-size: 14px;
   box-sizing: border-box;
@@ -191,47 +158,12 @@ permalink: /quote-generator/
 
 .input-group input:focus {
   outline: none;
-  border-color: #007acc;
-}
-
-.button-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.btn {
-  padding: 10px 20px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s ease;
-}
-
-.btn-primary {
-  background: #007acc;
-}
-
-.btn:hover:not(:disabled) {
-  opacity: 0.8;
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.btn:disabled {
-  background: #ccc;
-  cursor: not-allowed;
+  border-color: var(--blue);
 }
 
 #imageContainer {
   min-height: 200px;
-  border: 2px dashed #ddd;
+  border: 2px dashed var(--rule);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -241,7 +173,7 @@ permalink: /quote-generator/
 }
 
 .placeholder {
-  color: #666;
+  color: var(--pencil);
   font-style: italic;
 }
 
@@ -249,42 +181,8 @@ permalink: /quote-generator/
   max-width: 100%;
   height: auto;
   border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
-.info-section {
-  background: #e7f3ff;
-  padding: 20px;
-  border-radius: 8px;
-  border-left: 4px solid #007acc;
-}
-
-.info-section h4 {
-  margin-top: 0;
-  color: #333;
-}
-
-.info-section ul {
-  margin-bottom: 0;
-}
-
-.error {
-  color: #dc3545;
-  background: #f8d7da;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-.success {
-  color: #155724;
-  background: #d4edda;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
-}
-
-/* Theme selector styles */
 .theme-selector {
   margin-top: 10px;
 }
@@ -298,11 +196,6 @@ permalink: /quote-generator/
 
 .theme-item {
   cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.theme-item:hover {
-  transform: translateY(-2px);
 }
 
 .theme-preview {
@@ -312,14 +205,13 @@ permalink: /quote-generator/
   padding: 12px;
   position: relative;
   overflow: hidden;
-  border: 2px solid #ddd;
+  border: 2px solid var(--rule);
   margin-top: 8px;
   transition: border-color 0.2s ease;
 }
 
 .theme-item input[type="radio"]:checked ~ .theme-preview {
-  border-color: #007acc;
-  box-shadow: 0 0 0 1px #007acc;
+  border-color: var(--blue);
 }
 
 .preview-accent {
@@ -346,55 +238,50 @@ permalink: /quote-generator/
   opacity: 0.7;
 }
 
-/* Classic theme */
 .classic-preview {
   background: #f8f6f0;
-  color: #2c3e50;
-  font-family: serif;
+  color: var(--ink);
+  font-family: inherit;
 }
 
 .classic-preview .preview-accent {
   background: #d4af37;
 }
 
-/* Modern theme */
 .modern-preview {
   background: #ffffff;
-  color: #333;
-  font-family: sans-serif;
+  color: var(--ink);
+  font-family: inherit;
 }
 
 .modern-preview .preview-accent {
-  background: #007acc;
+  background: var(--blue);
 }
 
-/* Dark theme */
 .dark-preview {
-  background: #1a1a1a;
+  background: var(--ink);
   color: #ffffff;
-  font-family: monospace;
+  font-family: var(--font-mono);
 }
 
 .dark-preview .preview-accent {
   background: #00d4aa;
 }
 
-/* Nature theme */
 .nature-preview {
-  background: #f8fdf8;
+  background: var(--ok-tint);
   color: #2d5a3d;
-  font-family: serif;
+  font-family: inherit;
 }
 
 .nature-preview .preview-accent {
-  background: #4a7c59;
+  background: var(--ok);
 }
 
-/* Elegant theme */
 .elegant-preview {
   background: #faf8ff;
   color: #4c1d95;
-  font-family: serif;
+  font-family: inherit;
 }
 
 .elegant-preview .preview-accent {
@@ -413,7 +300,7 @@ permalink: /quote-generator/
   display: block;
   font-size: 12px;
   font-weight: 500;
-  color: #666;
+  color: var(--pencil);
   cursor: pointer;
   padding: 5px;
   border-radius: 4px;
@@ -421,36 +308,29 @@ permalink: /quote-generator/
 }
 
 .theme-label input[type="radio"]:checked + label {
-  color: #007acc;
-  background: #e7f3ff;
+  color: var(--blue);
+  background: var(--blue-tint);
 }
 
 @media (max-width: 768px) {
-  .button-group {
-    flex-direction: column;
-  }
-  
-  .btn {
-    width: 100%;
-  }
-  
   .theme-grid {
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
   }
-  
+
   .theme-preview {
-    height: 60px;
-    padding: 8px;
+  height: 60px;
+  padding: 8px;
   }
-  
+
   .preview-quote {
-    font-size: 10px;
+  font-size: 10px;
   }
-  
+
   .preview-author {
-    font-size: 8px;
+  font-size: 8px;
   }
+
 }
 </style>
 

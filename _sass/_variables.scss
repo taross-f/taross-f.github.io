@@ -1,22 +1,41 @@
 //
 // VARIABLES
 //
+// 白い紙に青インク、強調だけ蛍光マーカー。
+// 青は Jekyll Now 時代から使っていた #146a8c を引き継いでいる。
 
-// Colors
-$Beko-Rebranding-Concept-3-hex: #146a8c;
-$blue: #146a8c;
+$paper: #ffffff;
+$paper-tint: #f1f5f6; // インラインコード・表の見出し
+$ink: #18232b; // 本文
+$pencil: #5e6b73; // 日付・補足
+$rule: #d6dee2; // 罫線
+$blue: #146a8c; // リンク・=>
+$blue-deep: #0d4a63;
+$marker: #ffe867; // 蛍光マーカー（ホバー・選択・現在地）
+$code-bg: #16242c;
+$field-border: #aebcc3; // 入力欄・ボタンの枠
+$blue-tint: #e6f0f4;
+$ok: #1f6b3a;
+$ok-tint: #e7f3eb;
+$ok-rule: #b8d9c3;
+$ng: #a3262a;
+$ng-tint: #fbeced;
+$ng-rule: #ecc0c2;
+$warn: #6b5400;
+$warn-tint: #fff8d6;
 
-// LP-style accent palette (used for hero, gradient text, particle canvas)
-$brand-indigo: #6366f1;
-$brand-pink: #ec4899;
-$brand-cyan: #06b6d4;
+$font-sans: "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+$font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-// Grays
-$darkerGray: #222;
-$gray: #666;
-$lightGray: #eee;
+$measure: 40rem; // 本文の行長（17px で全角およそ 38 字）
+$wide: 60rem; // ヘッダー・一覧の幅
 
-// Mobile breakpoints
+// 旧名（ツールページの互換用）
+$darkerGray: $ink;
+$gray: $pencil;
+$lightGray: $rule;
+$Beko-Rebranding-Concept-3-hex: $blue;
+
 @mixin mobile {
   @media screen and (max-width: 640px) {
     @content;
