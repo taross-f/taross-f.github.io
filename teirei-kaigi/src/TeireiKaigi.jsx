@@ -824,7 +824,9 @@ export default function TeireiKaigi() {
       `}</style>
 
       {phase === "title" && (
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center", animation: "tk-fadein 0.6s" }}>
+        // クリア済みだと図鑑・エンドレスのボタンが増えて画面高を超えるため、タイトルだけ縦スクロール可にする。
+        // safe center: 収まるときは中央寄せ、はみ出すときは上詰め(上端が切れずにスクロールで下まで届く)。
+        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", padding: 24, textAlign: "center", animation: "tk-fadein 0.6s" }}>
           <div style={{ fontSize: 13, letterSpacing: "0.4em", color: "#8a8f99", marginBottom: 12 }}>DAILY MEETING</div>
           <h1 style={{ fontSize: 44, fontWeight: 800, margin: "0 0 16px", letterSpacing: "0.12em" }}>定例会議</h1>
           {allDiscovered && (
