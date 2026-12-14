@@ -32,11 +32,11 @@ title: 8番出口ライクなビデオ会議異変探しゲーム「定例会議
 
 リモートワークで毎週やっている定例会議の、あの独特の手持ち無沙汰な空気感を異変探しに変換できないかな、というのが作ったきっかけでした。
 
-## プレイ動画
+## 公式PV
 
-<!-- TODO: あとでYouTubeのプレイ動画をここに埋め込む -->
-
-(プレイ動画はあとでYouTubeで埋め込みます)
+<div style="position: relative; width: 100%; padding-top: 56.25%; margin: 1em 0;">
+  <iframe src="https://www.youtube-nocookie.com/embed/B6L77ni6mQI" title="異変を感じたら、すぐに退出。｜ビデオ会議ホラーゲーム『定例会議』公式PV" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+</div>
 
 ## 技術的な話
 
