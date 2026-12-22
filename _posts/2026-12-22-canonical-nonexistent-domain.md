@@ -7,9 +7,9 @@ title: canonicalが存在しないドメインを指していたのでsitemap 1,
 
 # 原因
 
-実URLは `kosodate.taross-f.dev` なのに、canonical・sitemap.xmlの全URL・robots.txtのSitemap行が、DNSの引けない `kosodate-support.jp` を指していた。存在しない場所を正規URLとして案内していたので、インデックスされるはずがなかった。
+実URLは `kosodate.taross-f.dev` なのに、canonical・sitemap.xmlの全URL・robots.txtのSitemap行が、DNSの引けない `kosodate-support.jp` を指していた。存在しない場所を正規URLとして案内していた。
 
-# 直した
+# 直し方
 
 `lib/site.ts` など5ファイルのベースURLを実URLに置き換えてデプロイ。canonical・sitemap・robots.txtが正しい向きになったことを確認し、Search Consoleにsitemapを再送信した（検出1,358ページ、成功）。
 
