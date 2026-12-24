@@ -20,6 +20,8 @@
 | `<tool-name>/` | 各 Web ツール（静的 HTML、ルート直下に配置） |
 | `teirei-kaigi/` | ゲーム「定例会議」のソース（要ビルド、Jekyll 出力からは除外） |
 | `apps/teirei-kaigi/` | 上記のビルド成果物（`/apps/teirei-kaigi/` で配信） |
+| `mada-osanaide/` | ゲーム「まだ▼をおさないで」のソース（要ビルド、Jekyll 出力からは除外） |
+| `apps/mada-osanaide/` | 上記のビルド成果物（`/apps/mada-osanaide/` で配信） |
 
 ## ローカル開発
 
@@ -64,6 +66,17 @@ cp -r dist/* ../apps/teirei-kaigi/   # 成果物を配信ディレクトリへ�
 
 `vite.config.js` の `base` は `/apps/teirei-kaigi/` を設定済みです。
 `apps/teirei-kaigi/` のファイルは手で編集せず、必ず再ビルドして更新してください。
+
+**まだ▼をおさないで**（`/apps/mada-osanaide/`）はフレームワークなしの JavaScript 製ゲームです。
+`mada-osanaide/src/` を1枚の HTML にまとめ、使う文字だけに切り詰めたフォントを埋めこんで `apps/mada-osanaide/` に書き出します。
+
+```bash
+cd mada-osanaide
+npm install
+npm run build              # ../apps/mada-osanaide/ に直接書き出す
+```
+
+こちらも `apps/mada-osanaide/` は手で編集せず、再ビルドして更新してください。
 
 ## デプロイ
 
