@@ -55,6 +55,9 @@ ja:
     design_tools: "デザインツール"
     conversion_tools: "変換ツール"
     games: "ゲーム"
+    mada_osanaide:
+      title: "まだ▼をおさないで"
+      description: "10分ほどで遊べるJRPG風ゲーム。メッセージの▼を押すまで、まだ何も起きていない。"
     teirei_kaigi:
       title: "定例会議"
       description: "8番出口ライクなビデオ会議異変探しゲーム。異変を感じたら退出、なければ最後まで残れ。"
@@ -495,6 +498,9 @@ en:
     design_tools: "Design Tools"
     conversion_tools: "Conversion Tools"
     games: "Games"
+    mada_osanaide:
+      title: "Don't Press ▼ Yet"
+      description: "A ten-minute JRPG-style game (in Japanese). Until you press ▼, nothing in the message has happened yet."
     teirei_kaigi:
       title: "Daily Standup"
       description: "An Exit-8-like anomaly-spotting video meeting game. Leave when something feels off, stay if all is normal."

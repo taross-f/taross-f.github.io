@@ -1,0 +1,89 @@
+/* ============================================================
+   main : タイトル、なまえ、セーブ、メニュー、きろく
+   ============================================================ */
+const KEY = 'mada-save-1';
+let clock0 = performance.now();
+function save() { if (TEST || !S.scene) return; const n = performance.now(); S.time += n - clock0; clock0 = n; try { localStorage.setItem(KEY, JSON.stringify({ ...S, battle: false })); } catch { } }
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return d && d.v === 1 && SCENES[d.scene] ? d : null; } catch { return null; } }
+const meta = { get() { try { return JSON.parse(localStorage.getItem('mada-meta') || '{}'); } catch { return {}; } }, set(o) { try { localStorage.setItem('mada-meta', JSON.stringify({ ...this.get(), ...o })); } catch { } } };
+
+async function gameOver() {
+  B.pose = 3; hideBal(); hush(.5); ctl.replaceChildren(); ctlOn(false); await sleep(350); await coverIn(700); Pochi.mood = 'worry'; if (!S.falls) await say('ポチ「……おしちゃったね。」'); await say(S.falls ? 'ポチ「だいじょうぶ。\nめくりもどすよ。」' : 'ポチ「だいじょうぶ。\nこの ターンの はじめまで\nめくりもどすよ。」');
+  await rewindFx([`${S.name}は ちからつきた……`, `${S.name}の ばん。`]); Pochi.mood = 'ok'; sheet.replaceChildren();
+}
+const SCENES = {
+  prologue: async () => {
+    if (await prologue() !== 'secret') { await pochiIntro(); return 'tutorial'; }
+    hush(.5); await say('オシマイ「おまえ……\nさいしょから しって\nいたのか。」'); Pochi.classic = false; Pochi.mood = 'ouch'; game.classList.add('awake'); await say('ポチ「えっ！？\nもう おわり！？」'); Pochi.mood = 'joy'; await say('ポチ「……そっか。 きみは\n▼の まえで たちどまれる\nひと なんだね。」'); Pochi.mood = 'ok';
+    game.classList.remove('classic', 'awake'); S.battle = false; S.inkMax = 3; F = null; drawPlate(); buildPocket(); fit(); return 'ending';
+  },
+  tutorial: async () => { await tutorial(); await coverIn(350); return 'village'; },
+  village: async () => { await village(); return 'field'; },
+  field: async () => { await field(); return 'hall'; },
+  hall: async () => { await hall(); return 'boss'; },
+  boss: async () => { await finalBattle(); await tug(); await erase(); return 'ending'; },
+  ending: async () => { await ending(); return null; },
+  clear: async () => { await result(); return null; },
+};
+async function run(sc) { clock0 = performance.now(); if (sc !== 'prologue' && sc !== 'tutorial') showPocket(true); while (sc) sc = await SCENES[sc](); }
+
+/* ---- タイトル ---- */
+function clean() { document.querySelectorAll('.over').forEach(e => e.remove()); hideBal(); unselect(); F = null; cur = null; St.parts = []; St.pops = []; St.cover = 0; St.inv = 0; B.foe = null; Mp.free = false; Pochi.mirror = null; win.classList.remove('page'); win.style.transform = ''; ctl.replaceChildren(); ctlOn(false); sheet.replaceChildren(); $('#plate').hidden = true; $('#hand')?.remove(); penSvg.replaceChildren(); setNext(false); maruQ.length = 0; }
+async function title() {
+  clean(); const m = meta.get(), sv = load(); S = fresh(); St.mode = 'title'; setMode('full'); area('black'); fit(); Pochi.classic = false; Pochi.hollow = false; Pochi.fill = 1; Pochi.plain = !m.cleared; Pochi.mood = 'ok'; play('title');
+  const o = mk('div', 'over', game); o.id = 'title'; const slip = mk('div', 'slip px', o); let btn;
+  for (const col of ['まだ', '▼を', 'おさないで']) { const d = mk('div', '', slip); for (let i = 0; i < 5; i++) { const c = [...col][i] || ''; if (c === '▼') { btn = mk('button', '', d); btn.setAttribute('aria-label', '▼ はじめる'); const k = mkc(21, 15); btn.append(k); Pochi.mirror = k; } else mk('span', '', d, c); } }
+  const foot = mk('div', 'foot', o), hint = mk('div', 'hint px', foot); mk('b', 'tri', hint); hint.append('を おすと はじまる'); setTimeout(() => { if (btn.isConnected && !btn.disabled) penCircle(btn, 'title'); }, 700);
+  const w = waiter(); btn.onclick = () => { audioOn(); w.done(); }; 
+  const key = e => { if (/^(Enter| |z)$/i.test(e.key) && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') btn.click(); }; addEventListener('keydown', key); try { await w.p; } finally { removeEventListener('keydown', key); }
+  Sfx.next(); btn.disabled = true; penClear('title');
+  if (sv && sv.scene !== 'prologue') {
+    hint.remove(); const w2 = waiter(), c = mk('div', 'cmds', foot); for (const [t, v] of [['つづきから', 1], ['はじめから', 0]]) { const b = mk('button', 'px', c, t); b.onclick = () => { Sfx.ok(); w2.done(v); }; } c.firstChild.focus({ preventScroll: true });
+    if (await w2.p) { await leaveTitle(o); S = Object.assign(fresh(), sv); Pochi.hollow = !!S.hollow; Pochi.plain = false; buildPocket(); if (sv.scene !== 'clear') { St.cover = 1; } return sv.scene; } c.remove();
+  }
+  foot.remove(); slip.hidden = true; const card = mk('form', 'card px nm', o); card.innerHTML = '<p>なまえを かいてください。</p><input id="nm" maxlength="5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="なまえ"><p class="err" role="alert" hidden></p><button class="big px" type="submit">これで はじめる</button>';
+  const inp = card.querySelector('input'), er = card.querySelector('.err'); inp.value = m.name || 'ユウ'; const w3 = waiter();
+  card.onsubmit = e => { e.preventDefault(); const v = inp.value.trim().replace(/\s/g, ''); const bad = !v ? 'なまえが ないと はじまらない。' : /^(オシマイ|おしまい)$/.test(v) ? 'その なまえは もう つかわれている。' : /^(ポチ|ぽち)$/.test(v) ? '……それ、 ぼくの。' : Object.values(NAME).includes(v) ? 'その なまえは ほかの だれかの ものだ。' : ''; if (bad) { er.hidden = false; er.textContent = bad; Sfx.no(); return; } inp.blur(); scrollTo(0, 0); Sfx.ok(); w3.done([...v].slice(0, 5).join('')); };
+  if (matchMedia('(pointer:fine)').matches) inp.select(); const name = await w3.p; meta.set({ name }); await leaveTitle(o); S.name = name; buildPocket(); St.cover = 1; return 'prologue';
+}
+const restParts = () => { if (!A.house) { buildSceneRest(); buildMinis(); } };
+async function leaveTitle(o) { hush(.5); await coverIn(520); restParts(); o.remove(); Pochi.mirror = null; Pochi.plain = false; game.classList.remove('full'); fit(); }
+
+/* ---- きろく ---- */
+async function result() {
+  clean(); setMode('full'); area('dawn'); St.mode = 'none'; St.cover = 0; play('end'); meta.set({ cleared: 1, found: [...new Set([...(meta.get().found || []), ...S.found])] }); if (TEST) { window.__bot('result'); return; } const all = new Set(meta.get().found), o = mk('div', 'over', game); o.id = 'last'; const min = Math.max(1, Math.round(S.time / 60000)), nx = FOUND.filter(f => all.has(f[0])).length;
+  const b = mk('div', 'px', o); b.id = 'book'; b.innerHTML = `<h1>まだ<b class="tri" style="color:var(--red)"></b>をおさないで</h1><p class="by"></p><div class="st"><span>${Z(min)}ふんの ものがたり</span><span><b class="tri"></b>を おした かず ${Z(S.presses)}</span></div><div class="st"><b style="font-weight:400">はなまる ${Z(nx)}／${Z(FOUND.length)}</b></div><ul></ul><div class="btns"></div>`; b.querySelector('.by').textContent = 'さく　' + S.name;
+  const ul = b.querySelector('ul'); for (const [id, t, d] of FOUND) { const ok = all.has(id), li = mk('li', ok ? 'ok' : 'no', ul, ok ? t.replace('ユウ', S.name) : '？？？'); mk('small', '', li, ok ? d : HINT[id] || ''); }
+  const w = waiter(), bt = b.querySelector('.btns'), q = mk('button', 'big px', bt, 'もういちど さいしょから'); q.onclick = () => { Sfx.ok(); w.done(); }; o.scrollTop = 0; await w.p; try { localStorage.removeItem(KEY); } catch { } o.remove();
+}
+const HINT = { hane: 'てきが こうげきして きたら……', kazu: 'てきの こうげきは、 おおきな すうじ。', migawari: 'たおれる まえに できる こと。', omae: 'だれが ちからつきたって？', tobikyu: 'レベルが あがる ぶんに、 すうじが ある。', nigero: '「にげる」の ぶんしょうを よく みる。', exp: 'かったあとの ことばを、 つぎの たたかいへ。', jobutsu: 'おわった ものには ぎゃくが きく。', nobiru: 'のばせない ものは ない。', shiro: 'とおいなら、 きて もらおう。', gate: 'もんばんの ことばを よく きく。', waka: 'むらおさは ８２さい。', naga: 'むらおさは まだまだ いける。', hana: 'ハナに おおきな すうじを。', machi: 'むらの かんばん。', kara: 'むらの かんばんに ０を。', negiri: 'ねふだも ただの すうじ。', soup: 'のみこむ まえに。', komori: 'ねむるのは ネコだけじゃ ない。', neko: 'ぐっすり ねむって いるのは だれ？', fueta: 'しもべの なまえを ポケットの ものと……', hajime: 'いちばん さいしょの たたかいでも、 ▼の まえで たちどまれる。', pocket: 'さいごの ことばを ポケットに。', owari: 'さいごの ページで。' };
+
+/* ---- メニュー ---- */
+$('#menub').onclick = () => {
+  if ($('#menu')) return; Sfx.ok(); const o = mk('div', 'over', game); o.id = 'menu'; o.style.background = 'rgba(13,8,24,.6)'; o.style.zIndex = 50; const c = mk('div', 'card px', o), close = () => o.remove(); o.onclick = e => { if (e.target === o) close(); };
+  mk('p', '', c, `はなまる ${Z(S.found.length)}／${Z(FOUND.length)}`); const s = mk('button', 'big px sub', c), lab = () => s.textContent = Snd.on ? 'おと：あり' : 'おと：なし'; lab(); s.onclick = () => { setSound(!Snd.on); lab(); Sfx.ok(); };
+  const t = mk('button', 'big px sub', c, 'タイトルへ もどる'); t.onclick = () => { save(); close(); abortAll(); }; const x = mk('button', 'big px', c, 'とじる'); x.onclick = close; x.focus({ preventScroll: true });
+};
+/* ---- キーボード ---- */
+const KD = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r' };
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return; audioOn(); if (e.key === 'Escape') { if ($('#menu')) $('#menu').remove(); else if (sel) unselect(); else if (!game.classList.contains('full')) $('#menub').click(); return; } if ($('#menu') || $('#title') || $('#last')) return;
+  const k = KD[e.key], okk = /^(Enter| |z)$/i.test(e.key); if (St.mode === 'map' && Mp.free) { if (k) { Mp.held = k; e.preventDefault(); } else if (okk && !e.repeat) { mapAct(); e.preventDefault(); } return; }
+  if (k) { const list = ctl.querySelector('.cmds') ? [...ctl.querySelectorAll('.cmds button')] : [...sheet.querySelectorAll('.w'), ...(pocketOn() ? pocketEl.querySelectorAll('.w') : []), nextB].filter(b => !b.disabled); if (!list.length) return; e.preventDefault(); game.classList.add('nav'); let i = list.indexOf(document.activeElement); const two = ctl.querySelector('.cmds') && list.length > 2; i = i < 0 ? 0 : (i + (two ? (k === 'u' ? -2 : k === 'd' ? 2 : k === 'l' ? -1 : 1) : (k === 'l' || k === 'u') ? -1 : 1) + list.length) % list.length; list[i].focus({ preventScroll: true }); return; }
+  if (okk) { if (cur?.typing) { finishTyping(); e.preventDefault(); return; } if (cur?.note) { cur.w?.done(); e.preventDefault(); return; } if (document.activeElement?.tagName !== 'BUTTON' && nextB.classList.contains('on')) { e.preventDefault(); if (!e.repeat) pressNext(); } else if (/^z$/i.test(e.key)) { e.preventDefault(); if (!e.repeat) document.activeElement?.click?.(); } }
+});
+addEventListener('keyup', e => { if (KD[e.key] && Mp.held === KD[e.key]) Mp.held = null; });
+addEventListener('pointerdown', () => { audioOn(); game.classList.remove('nav'); }, { capture: true }); addEventListener('blur', () => { Mp.held = null; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); Snd.ctx?.suspend?.(); } else { clock0 = performance.now(); Snd.ctx?.resume?.(); } });
+
+/* ---- 起動 ---- */
+function fitAll() { const w = innerWidth, h = innerHeight; game.classList.toggle('wide', w > h * 1.15 && w > 640); game.classList.toggle('land', w > h * 1.1); fit(); }
+const fitSoon = () => fit();
+(async () => {
+  try { Snd.on = localStorage.getItem('mada-snd') !== '0'; } catch { }
+  try { await Promise.race([document.fonts.load('16px Dot', 'まだ'), new Promise(r => setTimeout(r, 2500))]); } catch { }
+  buildMapSprites(); buildSceneFirst(); if (TEST) restParts(); buildPocket(); new ResizeObserver(fitAll).observe(game); new ResizeObserver(() => fit()).observe(stageEl); fitAll(); requestAnimationFrame(frame);
+  if (!TEST) { const b = () => { if (!A.house) restParts(); else if (!bakeStep()) return; setTimeout(b, 16); }; setTimeout(b, 90); }
+  if (TEST) { window.__go = async (sc, patch) => { S = Object.assign(fresh(), patch || {}); buildPocket(); await run(sc || 'prologue'); return S; }; window.__G = { get S() { return S; }, get F() { return F; }, B, Pk, swap, pressNext, holders, same, fire, Mp, FOUND, G, arrange, parse }; window.__ready = 1; return; }
+  for (; ;) { try { const sc = await title(); await run(sc); } catch (e) { if (e !== ABORT) { console.error(e); await new Promise(r => setTimeout(r, 1500)); } } }
+})();

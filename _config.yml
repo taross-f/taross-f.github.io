@@ -94,6 +94,7 @@ exclude:
   - .github/
   - node_modules/
   - teirei-kaigi/
+  - mada-osanaide/
 
 # 記事の既定レイアウト（GitHub Pages では暗黙に補われるが、ローカルビルドでも同じになるよう明示）
 defaults:
