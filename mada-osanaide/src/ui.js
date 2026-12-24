@@ -149,16 +149,20 @@ const holders = () => cur && cur.has ? [...Object.values(cur.hs), ...(pocketOn()
 const same = (a, b) => a !== b && a.word.t === b.word.t && !(a.kind === 'pocket' && b.kind === 'pocket');
 function select(h) { unselect(); sel = h; Sfx.pick(); h.tile.classList.add('sel'); for (const o of holders()) if (o !== h) o.tile.classList.add(same(h, o) ? 'can' : 'dim'); if (!game.classList.contains('classic')) penCircle(h.tile); cur?.o.onPick?.(h); }
 function unselect() { if (sel) { sel = null; } document.querySelectorAll('.w').forEach(t => t.classList.remove('sel', 'can', 'dim')); penClear('circle'); }
+/* 1周目の最初の戦闘（黒い窓）では、言葉はまだ動かない。クリアすると動かせて、勝てば隠しエンディング */
+const frozen = () => game.classList.contains('classic') && !meta.get().cleared;
+const stuck = h => { Sfx.no(); h.tile.firstChild.animate?.([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 180 }); };
 function tapTile(h) {
   if (cur?.typing) return finishTyping();
   if (!cur || !cur.has || cur.note || !cur.w && !cur.o.noNext) { if (h.kind === 'pocket') { Sfx.no(); wiggle(h.tile); } return; }
+  if (frozen()) return stuck(h);
   if (sel === h) return unselect(); if (!sel) return select(h);
   if (!same(sel, h)) return select(h); swap(sel, h);
 }
 const buzz = ms => { try { if (!TEST) navigator.vibrate?.(ms); } catch { } };
 const wiggle = t => t.animate?.([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 180 });
 function swap(a, b, by) {
-  if (cur.busy && !by) return false;
+  if (!by && (cur.busy || frozen())) return false;
   const top = cur.hist[cur.hist.length - 1], undo = top && ((top[0] === a && top[1] === b) || (top[0] === b && top[1] === a)) && !by;
   if (!by && cur.o.veto?.(a, b)) { unselect(); return false; }
   if (!by && cur.o.ink) { if (undo) S.ink = Math.min(S.inkMax, S.ink + 1); else if (S.ink < 1) { unselect(); Sfx.no(); shakeInk(); say1('インクが たりない！\nつぎの ターンで １つ たまるよ。', 2200); cur.o.onDry?.(); return false; } else S.ink--; drawInk(); }
@@ -185,13 +189,13 @@ function tileDown(e) {
 }
 function tileMove(e) {
   if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.on) { if (Math.hypot(dx, dy) < 9 || !cur?.has || cur.typing || !(cur.w || cur.o.noNext)) return; drag.on = true; if (sel !== drag.h) select(drag.h); penClear('circle'); drag.t.classList.add('drag'); }
+  if (!drag.on) { if (Math.hypot(dx, dy) < 9 || !cur?.has || cur.typing || !(cur.w || cur.o.noNext)) return; if (frozen()) { if (!drag.no) { drag.no = true; stuck(drag.h); } return; } drag.on = true; if (sel !== drag.h) select(drag.h); penClear('circle'); drag.t.classList.add('drag'); }
   drag.t.style.transform = `${drag.tr} translate(${dx}px,${dy}px)`; const o = under(e, drag.t); document.querySelectorAll('.w.want2').forEach(q => q.classList.remove('want2')); if (o && same(o, drag.h)) o.tile.classList.add('want2');
 }
 function under(e, t) { t.style.pointerEvents = 'none'; let q = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.w,.slot'); t.style.pointerEvents = ''; if (q?.classList.contains('slot')) q = q.querySelector('.w'); if (!q && drag) { let bd = 46; for (const h of holders()) { if (h === drag.h || !same(h, drag.h)) continue; const r = h.tile.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < bd) { bd = d; q = h.tile; } } } return q?._h || null; }
 function tileUp(e) {
   const d = drag; if (!d) return; drag = null; d.t.removeEventListener('pointermove', tileMove); d.t.removeEventListener('pointerup', tileUp); d.t.removeEventListener('pointercancel', tileUp);
-  if (!d.on) { if (e.type === 'pointerup') tapTile(d.t._h); return; }
+  if (!d.on) { if (e.type === 'pointerup' && !d.no) tapTile(d.t._h); return; }
   const o = e.type === 'pointerup' ? under(e, d.t) : null; d.t.classList.remove('drag');
   if (o && same(o, d.h) && (cur?.w || cur?.o.noNext)) { if (!swap(d.h, o)) d.t.style.transform = d.tr; } else { d.t.style.transform = d.tr; unselect(); }
 }
