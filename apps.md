@@ -93,7 +93,7 @@ permalink: /apps/
 ## <span data-i18n="apps.games">ゲーム</span>
 
 ### [<span data-i18n="apps.mada_osanaide.title">まだ▼をおさないで</span>](/apps/mada-osanaide/)
-<span data-i18n="apps.mada_osanaide.description">10分ほどで遊べるJRPG風ゲーム。メッセージの▼を押すまで、まだ何も起きていない。</span>
+<span data-i18n="apps.mada_osanaide.description">10分ほどで遊べるミニRPG。メッセージの▼を押すまで、まだ何も起きていない。</span>
 
 ### [<span data-i18n="apps.teirei_kaigi.title">定例会議</span>](/apps/teirei-kaigi/)
 <span data-i18n="apps.teirei_kaigi.description">8番出口ライクなビデオ会議異変探しゲーム。異変を感じたら退出、なければ最後まで残れ。</span>
