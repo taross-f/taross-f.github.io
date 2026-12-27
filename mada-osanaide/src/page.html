@@ -70,10 +70,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 /* 上：ステータス */
 #status{flex:none;height:42px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;color:#fff;font-size:17px;white-space:nowrap}
 #status b{font-weight:400}
-#hpb{flex:1;max-width:150px;height:10px;background:var(--deskd);box-shadow:0 0 0 2px #fff;overflow:hidden}
+#hpb{flex:1;min-width:18px;max-width:150px;height:10px;background:var(--deskd);box-shadow:0 0 0 2px #fff;overflow:hidden}
 #hpb i{display:block;height:100%;width:100%;background:#8be36a;transition:width .35s steps(12)}
 #hpb.low i{background:#ffd23c}#hpb.dan i{background:#ff5a4a}
-#menub{margin-left:auto;width:44px;height:42px;display:grid;place-items:center}
+#menub{margin-left:auto;flex:none;width:44px;height:42px;display:grid;place-items:center}
 #menub i{width:20px;height:14px;border-top:3px solid #fff;border-bottom:3px solid #fff;position:relative}
 #menub i::after{content:"";position:absolute;left:0;right:0;top:2.5px;height:3px;background:#fff}
 
@@ -98,7 +98,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #sheet .g{position:absolute;left:0;top:0;display:grid;place-items:center;width:var(--c);height:var(--c);font-size:var(--f);line-height:1;opacity:0;-webkit-text-stroke:.35px currentColor}
 #sheet .g.on{opacity:1}
 .tri{display:inline-block;width:1em;height:1em;background:currentColor;clip-path:polygon(6% 18%,94% 18%,50% 88%)}
-.w{position:absolute;left:0;top:0;height:var(--c);color:var(--ink);touch-action:none;transition:transform .24s cubic-bezier(.3,1.35,.5,1),opacity .12s;z-index:1}
+/* z-index は #next(8) より上。▼の透明な余白が 3行目の右はしに かぶるため */
+.w{position:absolute;left:0;top:0;height:var(--c);color:var(--ink);touch-action:none;transition:transform .24s cubic-bezier(.3,1.35,.5,1),opacity .12s;z-index:9}
 .w::before{content:"";position:absolute;inset:-4px -1px -5px;background:var(--h);clip-path:polygon(0 9%,49% 3%,100% 8%,99.4% 95%,52% 98%,.6% 93%);transform:scaleX(0);transform-origin:left;transition:transform .16s,opacity .3s}
 .w::after{content:"";position:absolute;left:1px;right:1px;bottom:-4px;height:3px;opacity:0;transition:opacity .3s}
 .w.hl::before{transform:none}.w.hl::after{opacity:1}
@@ -108,7 +109,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .w>span{position:relative;display:flex;pointer-events:none}
 .w>span>i{font-style:normal;display:grid;place-items:center;width:var(--c);height:var(--c);font-size:var(--f);line-height:1;-webkit-text-stroke:.35px currentColor}
 .w.typing>span>i:not(.on){opacity:0}
-.w.sel{z-index:6}.w.sel>span{transform:translateY(-7px)}.w.sel::before{transform:translateY(-7px)}
+.w.sel{z-index:10}.w.sel>span{transform:translateY(-7px)}.w.sel::before{transform:translateY(-7px)}
 .w.can::before{animation:can .9s infinite alternate ease-in-out}
 .w.dim{opacity:.35}
 .w.want::before{animation:want .7s infinite alternate ease-in-out}
@@ -202,7 +203,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 36px));background:var(--paper);padding:22px 20px 20px;display:grid;gap:16px;justify-items:center;text-align:center;font-size:19px}
 .card input{width:254px;max-width:100%;height:58px;border:2px solid var(--line);background:repeating-linear-gradient(90deg,#fff 0 48px,var(--line) 48px 50px);font:32px/1 var(--dot);letter-spacing:18px;color:var(--ink);padding:0 0 0 8px;text-align:left;border-radius:0;-webkit-user-select:text;user-select:text;outline:0}
 .card input:focus{border-color:var(--red)}
-.card p{margin:0;min-height:1.5em}
+.card p{margin:0;min-height:1.5em;white-space:pre-line}
 .card .err{color:var(--red);font-size:17px}
 .card.nm{top:34%}
 .big{min-height:52px;padding:0 26px;background:var(--red);color:#fff;font-size:20px}
@@ -223,7 +224,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #maru .m{position:absolute;right:10px;top:8px;white-space:nowrap;padding:4px 6px 6px;display:grid;justify-items:center;font:600 25px/1.2 var(--pen);color:var(--red);text-align:center;transform:rotate(-5deg)}
 #maru .m span{text-shadow:0 0 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff}
 #game[data-area=throne] #maru .m,#game[data-area=sunset] #maru .m{background:var(--paper);padding:6px 14px 9px}
+#game[data-area=throne] #maru .side,#game[data-area=sunset] #maru .side{padding:4px 8px 6px;font-size:18px}
 #maru svg{width:92px;height:92px;overflow:visible}
+#maru .side{font-size:21px;gap:2px;transform:rotate(-3deg)}#maru .side svg{width:58px;height:58px}
 #maru path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 /* さいごのページ・きろく */
@@ -232,10 +235,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #book{width:min(560px,100%);background:var(--paper);padding:22px 18px 24px;display:grid;gap:18px}
 #book h1{font-weight:400;font-size:clamp(26px,7.6vw,38px);line-height:1.2;margin:0;text-align:center}
 #book .by{text-align:right;font-size:20px;margin:0}
+#book h2{font-weight:400;font-size:19px;line-height:1.4;margin:0 0 6px}
+#book section+section{padding-top:6px}
+#book .tip{margin:0;text-align:center;font-size:15px;line-height:1.6;color:#6b5f86;white-space:pre-line}
 #book ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}
 #book li{border-bottom:2px solid var(--line);padding:8px 2px 8px 34px;position:relative;font-size:17px;line-height:1.4}
 #book li small{display:block;font-size:15px;color:#6b5f86}
 #book li.ok::before{content:"";position:absolute;left:4px;top:11px;width:18px;height:18px;border:3px solid var(--red);border-radius:50% 46% 52% 48%;transform:rotate(-14deg)}
+#book .side li.ok::before{box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--red)}
 #book li.no{color:#8a80a3}
 #book .st{display:flex;justify-content:space-between;font-size:17px;gap:10px;flex-wrap:wrap}
 #book .btns{display:grid;gap:14px;justify-items:center;padding-top:4px}
@@ -252,6 +259,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #game.wide.lastpage{flex-direction:row}
 #game.wide.lastpage #stage{flex:1;margin:22px 6px 22px 22px}
 #game.wide.lastpage #desk{flex:0 0 min(600px,52vw);grid-template-columns:minmax(0,1fr);align-content:center;padding:20px 26px}
+#game.wide.lastpage #pocket{height:72px}
+/* 横向きのスマホ：最後のページは窓の上に余白がないので、ポチの吹きだしを 紙の左下に出す */
+@media (max-height:480px){
+#game.wide.lastpage #desk{padding-block:6px}
+#game.wide.lastpage #bal{left:0;right:auto;bottom:8px;max-width:236px;padding:6px 9px;font-size:clamp(12px,1.9vw,17px);transform-origin:110% 70%}
+#game.wide.lastpage #bal::after{left:calc(100% + 3px);right:auto;top:auto;bottom:16px;width:12px;height:15px;clip-path:polygon(0 0,100% 70%,0 100%)}
+#game.wide.lastpage #bal::before{left:calc(100% - 1px);right:auto;top:auto;bottom:19px;width:9px;height:9px;clip-path:polygon(0 0,100% 70%,0 100%)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>

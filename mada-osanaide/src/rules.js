@@ -40,13 +40,15 @@ async function impact(to, n, big) {
 async function sparkle(to, n, e) { if (TEST) return; const [x, y] = spot(to), c = { heal: ['#7dff7a', '#d9ffd0', '#fffefa'], exp: ['#ffe14a', '#fff6c8'], gold: ['#ffc83a', '#fff0a0', '#e8942a'], psn: ['#8a68d8', '#c98aff', '#5b3e96'], ink: ['#ee3b24', '#ff9a80'], any: ['#fffefa', '#c9aef7', '#8be3ff'] }[e]; Sfx[{ heal: 'heal', exp: 'exp', gold: 'coin', psn: 'psn', ink: 'inkup', any: 'poof' }[e]](); puff(x, y + 12, 22, c, { v: .7, vy: e === 'gold' ? -1.4 : -.8, g: e === 'gold' ? .09 : -.012, r: 34, l: 44 }); pop(x, y - 10, (e === 'any' ? '?' : '+' + n), ECOL[e]); await sleep(520); }
 
 /* ---- 効果 ---- */
-const FAR = { dmg: 'が ころんだ。', heal: 'が げんきに なった。', exp: 'が かしこく なった。', gold: 'が おかねを ひろった。', psn: 'の おなかが なった。', ink: 'が まっくろに なった。', any: 'に なにかが おきた。', die: 'が たおれた。', run: 'が はしりだした。', guard: 'が みを まもった。' };
+const FAR = { dmg: 'が ころんだ。', heal: 'が げんきに なった。', exp: 'が かしこく なった。', gold: 'が おかねを ひろった。', psn: 'が おなかを こわした。', ink: 'が まっくろに なった。', any: 'に なにかが おきた。', die: 'が たおれた。', run: 'が はしりだした。', guard: 'が みを まもった。' };
 /* 1行に おさまらない ときは 助詞のあとで折る */
 const fold = (n, rest) => (n + rest).length > G.cols ? n + rest.replace(' ', '\n') : n + rest;
-async function far(x, e, n = 0) {
-  if (x !== 'dareka') S.f.far[x] = e; B.ghost = null;
-  if (x === 'oshi') { if (e === 'dmg') S.f.oshiHp = Math.max(3, S.f.oshiHp - n); if (e === 'die') S.f.oshiHp = 3; }
-  Sfx.poof(); await note(`どこか とおくで\n${fold(label(nm(x)), FAR[e])}`, 1100);
+async function far(x, e, n = 1) {
+  B.ghost = null; const cat = x === 'tama' && S.follow, near = !F && Mp.def?.objs.find(o => o.id === x && !o.gone), at = cat ? 'すぐ うしろで' : !near ? 'どこか とおくで' : Math.abs(near.x - Mp.x) + Math.abs(near.y - Mp.y) < 2 ? 'めの まえで' : 'むらの どこかで';
+  if (n && x !== 'dareka') S.f.far[x] = e; Sfx.poof();
+  if (x === 'oshi' && n) { if (e === 'dmg') S.f.oshiHp = Math.max(3, S.f.oshiHp - n); if (e === 'die') S.f.oshiHp = 3; if (e === 'dmg' || e === 'die') found('sogeki'); }
+  if (!cat && !near && e !== 'die' && x !== 'oshi') found('tooku');
+  await note(`${at}\n${fold(label(nm(x)), n ? FAR[e] : 'が くしゃみを した。')}`, 1100);
 }
 async function affect(to, n, e, from) {
   B.ghost = null; n = cap(n); const boss = F?.id === 'oshi';
@@ -54,13 +56,13 @@ async function affect(to, n, e, from) {
   if (!F ? to !== 'hero' : to !== 'hero' && to !== F.id) return far(to, e, n);
   if (to === 'hero') {
     if (e === 'dmg') {
-      if (!n) { Sfx.miss(); await note('ダメージを うけない！', 620); }
-      else if (F && B.clones > 0) { B.clones--; Sfx.poof(); puff(heroX() + 40, St.H - 30, 16, ['#fffefa', '#c9aef7'], { v: 1.6 }); await note(`べつの ${B.cloneSpr ? 'みかた' : S.name}が\nみがわりに なった！`, 900); }
+      if (!n) { Sfx.miss(); await note(`${S.name}は\nダメージを うけない！`, 620); }
+      else if (F && B.clones > 0) { B.clones--; Sfx.poof(); puff(heroX() + 40, St.H - 30, 16, ['#fffefa', '#c9aef7'], { v: 1.6 }); await note(`${B.cloneSpr ? 'なかま' : 'べつの ' + S.name}が\nみがわりに なった！`, 900); }
       else { S.hp = Math.max(0, S.hp - n); upd(); await impact('hero', n, n >= 1000); if (S.hp <= 0) B.pose = 3; }
     } else if (e === 'heal') { heal(n); upd(); await sparkle('hero', n, e); }
     else if (e === 'exp') { S.exp = Math.min(99999999, S.exp + n); await sparkle('hero', n, e); }
     else if (e === 'gold') { S.gold = Math.min(9999999, S.gold + n); upd(); await sparkle('hero', n, e); }
-    else if (e === 'psn') { await sparkle('hero', n, e); if (F) { if (n) { S.psn = { n, t: 3 }; await note(`${S.name}は\nどくに おかされた！`, 700); } } else { S.hp = Math.max(1, S.hp - n); upd(); await note('おなかが いたい……。', 800); } }
+    else if (e === 'psn') { await sparkle('hero', n, e); if (!n) await note('なんとも ない。', 700); else if (F && !F.over) { S.psn = { n, t: 3 }; await note(`${S.name}は\nどくに おかされた！`, 700); } else { S.hp = Math.max(0, S.hp - n); upd(); await note('おなかが いたい……。', 800); } }
     else if (e === 'ink') { S.ink = Math.min(S.inkMax, S.ink + n); upd(); await sparkle('hero', n, e); }
     else { await sparkle('hero', n, e); await note('なにかが おきた！\n……なにが？', 800); }
     upd(); return;
@@ -70,12 +72,12 @@ async function affect(to, n, e, from) {
     if (!n) { Sfx.miss(); await note(`${nmF}は\nびくとも しない。`, 620); return; }
     F.hp = Math.max(0, F.hp - n); if (e === 'heal') F.blessed = true; upd(); await impact(F.id, n, n >= 1000);
     if (e === 'heal' && F.hp > 0) await note(`かいふくが\n${nmF}に きいている！`, 700);
-  } else if (e === 'dmg') { F.nope = (F.nope || 0) + 1; Sfx.miss(); if (!TEST) { const [x, y] = spot(F.id); puff(x, y, 14, ['#fffefa', '#cdd6ec'], { v: 1.4 }); pop(x, y - 10, 0, '#cdd6ec'); } await note('おわった ものに\nダメージは きかない！', 1100); }
+  } else if (e === 'dmg') { F.nope = (F.nope || 0) + 1; Sfx.miss(); if (!TEST) { const [x, y] = spot(F.id); puff(x, y, 14, ['#fffefa', '#cdd6ec'], { v: 1.4 }); pop(x, y - 10, 0, '#cdd6ec'); } await note(`${nmF}は もう しんでいる！\nダメージは きかない！`, 1300); }
   else if (e === 'heal') { F.hp = Math.min(F.max, F.hp + n); upd(); await sparkle(F.id, n, 'heal'); }
-  else if (e === 'exp') { await sparkle(F.id, n, e); if (!F.boss && n >= 60) { await note(`${nmF}は りっぱに\nそだって、たびだった！`, 1100); F.gone = true; } else if (boss) { F.skip += 1; await note(`オシマイは\nはじめての けいけんに\nとまどっている。`, 1200); } else { F.up += Math.ceil(n / 4); await note(`${nmF}は\nすこし つよく なった！`, 800); } }
-  else if (e === 'gold') { await sparkle(F.id, n, e); if (F.id === 'shime' && n >= 50) { F.skip += 3; F.count += n; await note('シメキリは\nそでのしたを うけとった。\nシメキリが のびた！', 1300); found('nobiru'); } else if (!F.boss && n >= 30) { await note(`${nmF}は おかねもちに\nなって かえっていった！`, 1100); F.gone = true; } else await note(boss ? 'おわりは\nおかねで かえない。' : `${nmF}は\nおかねを ながめている。`, 900); }
-  else if (e === 'psn') { await sparkle(F.id, n, e); if (n) { F.psn = { n, t: 3 }; await note(`${nmF}は\nどくに おかされた！`, 700); } }
-  else if (e === 'ink') { await sparkle(F.id, n, e); if (F.pips !== undefined) F.pips = Math.min(F.pipMax, F.pips + n); await note(`${nmF}は\nつやつやに なった。`, 700); }
+  else if (e === 'exp') { await sparkle(F.id, n, e); if (!F.boss && n >= 60) { await note(`${nmF}は りっぱに\nそだって、 たびだった！`, 1100); F.gone = true; found('sodate'); } else if (boss) { F.skip += 1; await note(`オシマイは\nはじめての けいけんに\nとまどっている。`, 1200); } else { F.up += Math.ceil(n / 4); await note(`${nmF}は\nすこし つよく なった！`, 800); } }
+  else if (e === 'gold') { await sparkle(F.id, n, e); if (F.id === 'shime' && n >= 50) { F.skip += 3; F.count += n; await note('シメキリは\nそでのしたを うけとった。\nシメキリが のびた！', 1300); found('nobiru'); found('wairo'); } else if (!F.boss && n >= 30) { await note(`${nmF}は おかねもちに\nなって かえっていった！`, 1100); F.gone = true; found('wairo'); } else await note(boss ? 'オシマイは おかねでは\nうごかない。' : `${nmF}は\nおかねを ながめている。`, 900); }
+  else if (e === 'psn') { await sparkle(F.id, n, e); if (n) { F.psn = { n, t: 3 }; await note(`${nmF}は\nどくに おかされた！`, 700); found('moru'); } }
+  else if (e === 'ink') { await sparkle(F.id, n, e); if (F.pips !== undefined) F.pips = Math.min(F.pipMax, F.pips + n); await note(`${nmF}は\nまっくろに なった。`, 700); }
   else { await sparkle(F.id, n, e); await note(`${nmF}に\nなにかが おきた！\n……よく わからない。`, 900); }
   upd();
 }
@@ -93,15 +95,15 @@ async function act(tpl, sl, o = {}) {
 
 /* ---- ちからつきた ---- */
 async function fallMsg(who) { /* 返り値: 実際に たおれた者 */
-  const hero = who === 'hero', tpl = hero ? '{A}は ちからつきた……' : F.undead ? '{A}は\nじょうぶつ した……' : '{A}は ちからつきた！';
+  const hero = who === 'hero', tpl = hero ? '{A}は ちからつきた……' : F.undead ? '{A}は\nじょうぶつした……' : '{A}は ちからつきた！';
   if (hero) { Sfx.die(); B.dark = .45; }
-  const r = await say(tpl, { A: who }, { onReady: () => { if (hero && F?.cfg.fallHint && !S.falls) say1('まだだ！ まだ ▼を\nおして いない！'); }, onChange: hs => { B.ghost = null; } }); B.dark = 0; const a = r.A;
+  const r = await say(tpl, { A: who }, { onReady: () => { if (hero && F?.cfg.fallHint && !S.falls) say1('まだだ！ まだ ▼を\nおしていない！'); }, onChange: hs => { B.ghost = null; } }); B.dark = 0; const a = r.A;
   if (hero) {
     if (a === 'hero') return 'hero';
     S.hp = 1; B.pose = 0; upd(); if (a === F.id) { found('omae'); F.hp = 0; return F.id; }
     found('migawari'); await far(a, 'die'); await note(`${S.name}は\nたちあがった！`, 700); return null;
   }
-  if (a === F.id) return F.id;
+  if (a === F.id) { if (F.undead && F.blessed) found('jobutsu'); return F.id; }
   F.hp = 1; upd(); if (a === 'hero') { S.hp = 0; B.pose = 3; upd(); return fallMsg('hero'); }
   await far(a, 'die'); await note(`${nameOf(F.id)}は\nもちこたえた！`, 700); return null;
 }
@@ -129,8 +131,8 @@ async function heroTurn(cfg) {
   else if (c === 'guard') { const r = await say('{A}は みを まもっている。\n{B}に {N}の {E}！', { A: 'hero', B: 'hero', N: 2, E: 'ink' }, { ink: true, onChange: ghostOf }); if (r.A === 'hero') F.guard = true; else if (r.A === F.id) { F.skip++; await note(`${nameOf(F.id)}は\nまもりに はいった！`, 700); } else await far(r.A, 'guard'); await affect(r.B, r.N, r.E, r.A); }
   else {
     const r = await say('{A}は にげだした！', { A: 'hero' }, { ink: true, onChange: () => { B.ghost = null; } });
-    if (r.A === 'hero') { if (!TEST) { await tween(200, u => B.hx = -24 * u, eo); Sfx.no(); await tween(160, u => B.hx = -24 * (1 - u)); } await note(F.id === 'oshi' ? 'しかし おわりからは\nにげられない！' : 'しかし まわりこまれた！', 800); }
-    else if (r.A === F.id) { if (F.id === 'oshi') await note('しかし おわりは\nにげて くれない！', 900); else { found('nigero'); if (!TEST) { Sfx.poof(); await tween(360, u => { B.fx = u * St.W * .7; }, t => t * t); } F.gone = true; F.fled = true; } }
+    if (r.A === 'hero') { if (!TEST) { await tween(200, u => B.hx = -24 * u, eo); Sfx.no(); await tween(160, u => B.hx = -24 * (1 - u)); } await note(F.id === 'oshi' ? 'しかし オシマイからは\nにげられない！' : 'しかし まわりこまれた！', 800); }
+    else if (r.A === F.id) { if (F.id === 'oshi') await note('しかし オシマイは\nにげて くれない！', 900); else { found('nigero'); if (!TEST) { Sfx.poof(); await tween(360, u => { B.fx = u * St.W * .7; }, t => t * t); } F.gone = true; F.fled = true; } }
     else await far(r.A, 'run');
   }
 }
@@ -139,19 +141,27 @@ async function poisonTick() {
   for (const who of ['hero', F.id]) { const p = who === 'hero' ? S.psn : F.psn; if (!p) continue; if (--p.t <= 0) { if (who === 'hero') S.psn = null; else F.psn = null; } const r = await say('どくが まわる……\n{B}に {N}の {E}！', { B: who, N: p.n, E: F.undead && who === F.id ? 'heal' : 'dmg' }, { ink: true, onChange: ghostOf }); await affect(r.B, r.N, r.E); const j = await judge(); if (j) return j; }
   return null;
 }
+/* 戦闘の とちゅうで 閉じられたら、戦闘の まえから つづける（main.js の save） */
+let safe = null;
 async function openBattle(cfg) {
-  S.battle = true; S.psn = null; F = { id: cfg.foe, hp: cfg.hp, max: cfg.max || cfg.hp, undead: cfg.undead, boss: cfg.boss, turn: 0, skip: 0, up: 0, count: cfg.count, cfg, hide: true }; S.ink = S.inkMax;
+  safe = JSON.stringify(S); S.battle = true; S.psn = null; F = { id: cfg.foe, hp: cfg.hp, max: cfg.max || cfg.hp, undead: cfg.undead, boss: cfg.boss, turn: 0, skip: 0, up: 0, count: cfg.count, cfg, hide: true }; S.ink = S.inkMax;
   if (!cfg.instant) { if (!TEST) { Sfx.enc(); } hush(.2); await coverIn(520, INK); }
   resetB(cfg.bg); area(cfg.area || cfg.bg); if (!TEST) { bake('hero'); bake(cfg.foe); } B.foe = cfg.foe; B.fy = -8; St.mode = TEST ? 'none' : 'battle'; ctl.replaceChildren(); ctlOn(false); $('#area').classList.remove('on'); upd(); sheet.replaceChildren(); fitSoon(); if (cfg.song) play(cfg.song);
   cfg.setup?.(); await coverOut(420); bg(tween(260, u => B.fy = -8 * (1 - u), eo)); F.hide = false; upd();
   await say((cfg.intro || '{A}が あらわれた！').replace('{A}', nameOf(cfg.foe)));
 }
-/* 負けたら その ターンの あたまへ めくりもどす（言葉は かならず 3つ 手元にあるので 詰まない） */
+/* 負けたら その ターンの あたまへ もどす（言葉は かならず 3つ 手元にあるので 詰まない） */
 const FKEEP = ['hp', 'psn', 'skip', 'up', 'count', 'noCount', 'guard', 'lazy', 'bored', 'nope', 'k', 'step', 'react', 'hp0', 'lz', 'blessed'];
 function snapTurn() { const f = {}; for (const k of FKEEP) f[k] = F[k]; return JSON.stringify({ S, f, c: B.clones, m: B.min ? [B.min.id, B.min.n] : null }); }
 function backTurn(j) {
-  const d = JSON.parse(j), k = { presses: S.presses, swaps: S.swaps, falls: S.falls + 1, found: S.found, time: S.time, pages: S.pages }; S = Object.assign(d.S, k); for (const q of FKEEP) F[q] = d.f[q]; B.clones = d.c; B.min = d.m ? { id: d.m[0], n: d.m[1], spr: spriteOf(d.m[0]) } : null;
-  S.hp = maxHp(); S.ink = S.inkMax; S.psn = null; S.battle = true; B.pose = 0; B.dark = 0; buildPocket(); upd();
+  const d = JSON.parse(j); backTo(d.S); for (const q of FKEEP) F[q] = d.f[q]; B.clones = d.c; B.min = d.m ? { id: d.m[0], n: d.m[1], spr: spriteOf(d.m[0]) } : null;
+  S.ink = S.inkMax; S.battle = true; B.dark = 0; upd();
+}
+/* S を まえの すがたに もどす。台本が S.f を つかんだままなので、入れものは かえずに 中身だけ もどす */
+function backTo(s) {
+  const f = S.f, { talked, t1, t2, t3 } = f, { presses, swaps, falls, found: got, time, pages } = S;
+  for (const k in f) delete f[k]; Object.assign(f, s.f, { talked, t1, t2, t3 }); Object.assign(S, s, { f, presses, swaps, falls: falls + 1, found: got, time, pages });
+  S.hp = maxHp(); S.psn = null; B.pose = 0; buildPocket(); upd(); if (S.falls >= 7) found('nana');
 }
 async function battle(cfg) {
   await openBattle(cfg); let res = null; F.k = F.step = F.react = F.lz = 0; if (cfg.boss) F.boss = true;
@@ -168,17 +178,18 @@ async function battle(cfg) {
   }
   hideBal(); B.ghost = null; if (TEST) window.__turns?.(cfg.foe, F.turn, res); if (cfg.keep) return res;
   hush(.15); if (!F.fled && !TEST) { const im = Film[B.foe].fr[0], [x, y] = spot(B.foe); Sfx.poof(); puff(x, y, 22, ['#fffefa', '#ffe14a', '#ee3b24'], { ch: [...nameOf(F.id)], v: 2, vy: -1.2, g: .02, l: 62, r: 20 }); await tween(620, u => B.diss = u); } B.foe = null; B.diss = 0; F.hide = true; drawPlate();
-  if (res === 'win' && cfg.reward) { play('win'); await spoils(cfg.reward); }
-  S.battle = false; S.psn = null; F = null; upd(); return res;
+  if (res === 'win' && cfg.reward) { play('win'); await spoils(cfg.reward); } else await levelCheck();
+  S.battle = false; S.psn = null; F = null; safe = null; upd(); return res;
 }
 async function spoils([e, g]) {
+  F.over = true;
   const r = await say('{N}の {E}と\n{M}の {G}を\nてにいれた！', { N: e, E: 'exp', M: g, G: 'gold' }, { onReady: F.cfg.spoilHint });
   await affect('hero', r.N, r.E); await affect('hero', r.M, r.G); if (S.hp <= 0) { S.hp = 1; B.pose = 0; upd(); } await levelCheck();
 }
 async function levelCheck() {
   const to = lvOf(S.exp); if (to <= S.lv) return; Sfx.level();
-  const r = await say('{A}は レベルが\n{N}に あがった！', { A: 'hero', N: to }, { onReady: () => { if (S.pocket.num > to && !S.found.includes('tobikyu')) say1('レベルも……ただの\nすうじ、だよね？'); } });
+  const r = await say('{A}は レベルが\n{N}に あがった！', { A: 'hero', N: to }, { onReady: () => { if (S.pocket.num > to && !S.found.includes('tobikyu')) say1('レベルも……ただの\nすうじ、 だよね？'); } });
   if (r.A !== 'hero') { await far(r.A, 'exp'); return; }
-  const old = S.lv; S.lv = r.N; S.exp = Math.max(S.exp, need(r.N)); if (r.N > to) found('tobikyu'); S.hp = maxHp(); upd(); if (!TEST) { Sfx.level(); puff(heroX(), St.H - 30, 40, ['#ffe14a', '#fffefa', '#ee3b24'], { vy: -2, g: .02, r: 40, l: 50 }); }
-  await note(r.N > old ? `さいだいHP${Z(maxHp())}！\nちから${Z(atkOf())}！` : r.N === old ? 'なにも かわらなかった。' : '……さがっている！', 1200);
+  const old = S.lv; S.lv = r.N; S.exp = Math.max(S.exp, need(r.N)); if (r.N > to) found('tobikyu'); if (r.N < old) found('sagaru'); S.hp = maxHp(); upd(); if (!TEST) { Sfx.level(); puff(heroX(), St.H - 30, 40, ['#ffe14a', '#fffefa', '#ee3b24'], { vy: -2, g: .02, r: 40, l: 50 }); }
+  await note(r.N > old ? `さいだいHPは ${Z(maxHp())}！\nちからは ${Z(atkOf())}！` : r.N === old ? 'なにも かわらなかった。' : '……さがっている！', 1200);
 }
