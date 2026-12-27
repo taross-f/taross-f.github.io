@@ -97,7 +97,7 @@ function toTokens(slots) { const o = {}; for (const k in slots) { const w = slot
 /* say：▼を押すまで確定しない文。返り値は確定後の言葉 */
 async function say(tpl, slots = {}, o = {}) {
   unselect(); const hs = toTokens(slots), M = drawSheet(tpl, hs, TEST), has = Object.keys(hs).length > 0;
-  cur = { M, hs, o, typing: true, hist: [], has, swaps: 0 }; if (tpl) speak(M);
+  cur = { M, hs, o, typing: true, hist: [], has, swaps: 0, pk: JSON.stringify(S.pocket) }; if (tpl) speak(M);
   S.pages = (S.pages || 0) + 1; setNext(false);
   if (o.mood) Pochi.mood = o.mood;
   await typeOut(cur, o); cur.typing = false;
@@ -203,7 +203,8 @@ function tileUp(e) {
 /* ---- ポケット ---- */
 const Pk = {};
 function buildPocket() {
-  const box = $('#slots'); box.replaceChildren(); for (const k of ['name', 'num', 'eff']) { const s = mk('div', 'slot', box); mk('em', '', s, TYPE_JA[k]); const hole = mk('div', 'hole px', s); Pk[k] = { kind: 'pocket', key: k, word: { t: k, v: S.pocket[k] }, hole }; mkTile(Pk[k]); dressPocket(Pk[k]); }
+  const box = $('#slots'); box.replaceChildren(); for (const k of ['name', 'num', 'eff']) { const s = mk('div', 'slot', box); mk('em', '', s, TYPE_JA[k]); const hole = mk('div', 'hole px', s); Pk[k] = { kind: 'pocket', key: k, word: { t: k, v: S.pocket[k] }, hole }; mkTile(Pk[k]); }
+  for (const k in Pk) dressPocket(Pk[k]); /* 3枠そろってから 幅を測る */
 }
 function dressPocket(h) { h.hole.replaceChildren(h.tile); h.tile.className = 'w ' + h.word.t; h.tile.style.cssText = ''; h.tile.disabled = false; const n = [...label(h.word)].length, W = h.hole.clientWidth || 88, c = Math.min(23, (W - 6) / n); h.tile.style.setProperty('--c', c + 'px'); h.tile.style.setProperty('--f', Math.min(c * .96, 21.33) + 'px'); }
 const savePocket = () => { for (const k in Pk) S.pocket[k] = Pk[k].word.v; };
@@ -234,28 +235,79 @@ const penClear = k => penSvg.querySelectorAll(`[data-k="${k}"]`).forEach(p => p.
 function penCircle(t, cls = 'circle') { if (TEST) return; const r = t.getBoundingClientRect(), g = game.getBoundingClientRect(), cx = r.left - g.left + r.width / 2, cy = r.top - g.top + r.height / 2 - 6, a = r.width / 2 + 9, b = r.height / 2 + 9; let d = ''; for (let i = 0; i <= 26; i++) { const u = -2.3 + i / 26 * 6.9, k = 1 + i * .0025; d += (i ? 'L' : 'M') + (cx + Math.cos(u) * a * k + rj(1)).toFixed(1) + ' ' + (cy + Math.sin(u) * b * k + rj(1)).toFixed(1); } penPath(d, cls, 3, 220); }
 function penSwap(a, b) { const g = game.getBoundingClientRect(), c = r => [r.left - g.left + r.width / 2, r.top - g.top + r.height / 2], [x0, y0] = c(a), [x1, y1] = c(b), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, n = Math.hypot(x1 - x0, y1 - y0) || 1, k = Math.min(46, n * .4), ox = -(y1 - y0) / n * k, oy = (x1 - x0) / n * k; penPath(`M${x0} ${y0}Q${(x0 + mx) / 2 + ox} ${(y0 + my) / 2 + oy} ${mx} ${my}T${x1} ${y1}`, 'swap', 3.4, 190, 330); }
 
-/* ---- はなまる ---- */
+/* ---- きろく ----  [id, なまえ, なにをした, まだのときの ヒント] */
+/* はなまる：言葉を入れ替える わざ */
 const FOUND = [
-  ['hane', 'はねかえし', 'こうげきの「だれ」を いれかえた'], ['kazu', 'かずどろぼう', 'てきの すうじを ポケットに いれた'], ['migawari', 'みがわり', '「ちからつきた」に ほかの なまえを いれた'],
-  ['omae', 'たおれたのは おまえだ', '「ちからつきた」に てきの なまえを いれた'], ['tobikyu', 'とびきゅう', 'レベルの すうじを ポケットの ものに した'], ['nigero', 'にげたのは おまえだ', '「にげだした」を てきに おしつけた'],
-  ['exp', 'いたみは けいけん', 'ダメージを けいけんちに かえた'], ['jobutsu', 'じょうぶつ', 'おわった ものを かいふくさせた'], ['nobiru', 'シメキリは のびる もの', 'あと なんターンか かきかえた'],
-  ['shiro', 'おしろ でまえ', 'しろまでの きょりを ちぢめた'], ['gate', 'かおパス', 'レベルが たりないのに もんを とおった'], ['waka', 'わかがえり', 'むらおさを こどもに した'],
-  ['naga', 'ながいき', 'むらおさを ２００さい いじょうに した'], ['hana', 'おはなばたけ', 'おはなを ５０こ いじょう さかせた'], ['machi', 'だいとかい', 'じんこうを ５０にん いじょうに した'],
-  ['kara', 'だれも いない むら', 'じんこうを ０にんに した'], ['negiri', 'ねぎり じょうず', 'ねふだを かきかえて かった'], ['soup', 'おいしい スープ', 'おばあさんの スープを かきかえた'],
-  ['komori', 'まおうの こもりうた', 'オシマイを ねかしつけた'], ['neko', 'おきた ねこ', 'タマの ねむりを だれかに ゆずった'], ['fueta', 'ユウが いっぱい', 'しもべの かわりに じぶんを よんだ'],
-  ['hajime', 'はじめから しっていた', 'いちばん さいしょの たたかいで かった'], ['pocket', 'ポケットの おしまい', 'さいごの ことばを もちかえった'], ['owari', 'つづく ものがたり', 'さいごの ことばを いれかえた'],
+  ['hane', 'はねかえし', 'こうげきの「だれ」を いれかえた', 'てきが こうげきして きたら……'],
+  ['kazu', 'かずどろぼう', 'てきの すうじを ポケットに いれた', 'てきの おおきな すうじは、 もらって しまおう。'],
+  ['migawari', 'みがわり', '「ちからつきた」に ほかの なまえを いれた', '「ちからつきた」と でても、 まだ まにあう。'],
+  ['omae', 'たおれたのは おまえだ', '「ちからつきた」に てきの なまえを いれた', 'だれが ちからつきたって？'],
+  ['tobikyu', 'とびきゅう', 'レベルアップの すうじを おおきく した', 'レベルアップの すうじを よく みる。'],
+  ['nigero', 'にげたのは おまえだ', '「にげだした」を てきに おしつけた', '「にげる」の ぶんしょうを よく みる。'],
+  ['exp', 'いたみは けいけん', 'ダメージを けいけんちに かえた', 'たたかいの あとの ことばを、 つぎの たたかいへ。'],
+  ['jobutsu', 'じょうぶつ', 'アンデッドを かいふくで たおした', 'アンデッドには、 ダメージの ぎゃくが きく。'],
+  ['nobiru', 'シメキリは のびる もの', 'シメキリまでの じかんを のばした', 'のばせない シメキリは ない。'],
+  ['shiro', 'おしろの でまえ', 'しろまでの きょりを ちぢめた', 'とおいなら、 きて もらおう。'],
+  ['gate', 'かおパス', 'レベルが たりないのに もんを とおった', 'もんばんの ことばを よく きく。'],
+  ['waka', 'わかがえり', 'むらおさを こどもに した', 'むらおさが もし ８さい だったら？'],
+  ['naga', 'ながいき', 'むらおさを ２００さい いじょうに した', 'むらおさが もし ２００さい だったら？'],
+  ['hana', 'おはなばたけ', 'むらを おはなで いっぱいに した', 'ハナに おおきな すうじを。'],
+  ['machi', 'だいとかい', 'じんこうを ５０にん いじょうに した', 'むらの かんばんに おおきな すうじを。'],
+  ['kara', 'だれも いない むら', 'じんこうを ０にんに した', 'むらの かんばんに ０を。'],
+  ['negiri', 'ねぎり じょうず', 'えんぴつを やすく かった', 'ねふだも ただの すうじ。'],
+  ['soup', 'おいしい スープ', 'おばあさんの スープを かきかえた', 'スープは、 のみこむ まえに。'],
+  ['komori', 'まおうの こもりうた', 'オシマイを ねむくさせた', 'ねむるのは ネコだけじゃ ない。'],
+  ['neko', 'おきた ねこ', 'タマの かわりに だれかを ねむらせた', 'ぐっすり ねむっているのは だれ？'],
+  ['fueta', 'ユウが いっぱい', 'てきの なかまの かわりに じぶんを よんだ', 'オシマイが よぶ なかまの なまえは？'],
+  ['hajime', 'はじめから しっていた', 'いちばん さいしょの たたかいで かった', 'いちばん さいしょの たたかいでも、 ▼の まえで たちどまれる。'],
+  ['pocket', 'ポケットの おしまい', 'さいごの ことばを もちかえった', 'さいごの ことばを ポケットに。'],
+  ['owari', 'つづく ものがたり', 'さいごの ことばを いれかえた', 'さいごの ページの なまえを よく みる。'],
+];
+/* よりみち：おわりまで いくのに いらない できごと。しっぱいも はいる */
+const SIDE = [
+  ['doku', 'スープで ダウン', 'おばあさんの スープで たおれた', 'どくの スープを そのまま のみつづけると……'],
+  ['wana', 'じごうじとく', 'たからばこや いずみで いたい めに あった', 'いずみの「かいふく」を わるい ことばに かえると……'],
+  ['ishi', 'いしの むらおさ', 'むらおさを ５００さいより としうえに した', 'むらおさは どこまで ながいき できる？'],
+  ['nohana', 'はなどろぼう', 'ハナの おはなを ぜんぶ もらった', 'ハナに ０を わたすと……'],
+  ['kibi', 'じぶんに きびしく', 'もんを とおる レベルを もっと あげた', 'もんばんに おおきな すうじを わたすと……'],
+  ['shoumen', 'しょうめん とっぱ', 'ほんとうに レベル １０に なって もんを とおった', 'もんばんの いう とおりに する。'],
+  ['tsuri', 'つりは いらない', 'えんぴつを わざわざ たかく かった', 'おかねもちに なったら、 ぶきやへ。'],
+  ['hirune', 'かわりに おひるね', 'タマの かわりに ねむった', 'タマの かわりに、 きみが。'],
+  ['tooku', 'どこか とおくで', 'そこに いない だれかを まきこんだ', 'その ばに いない ひとの なまえを つかう。'],
+  ['sagaru', 'レベル ダウン', 'レベルアップなのに レベルを さげた', 'レベルアップの すうじが ちいさかったら？'],
+  ['moru', 'どくを もった', 'てきを どくに した', 'スープの どくは もちだせる。'],
+  ['sodate', 'りっぱに そだてた', 'てきに けいけんちを あげて たびだたせた', 'てきに たくさんの けいけんちを。'],
+  ['wairo', 'おかねで かいけつ', 'てきに おかねを わたして すませた', 'てきにも おかねは きく。'],
+  ['tooi', 'とおまわり', 'しろを もっと とおくに した', 'しろまでの すうじを おおきくすると……'],
+  ['aruku', '３００ぽの みち', 'しろまで じぶんの あしで あるいた', 'かんばんを かきかえずに すすむ。'],
+  ['sogeki', 'とおくから いちげき', 'あう まえの オシマイに ダメージを あたえた', 'オシマイの なまえを もって、 ほかの たたかいへ。'],
+  ['mania', 'まにあわなかった', 'シメキリが きてしまった', 'シメキリを のばさずに いると……'],
+  ['kaeru', 'シメキリ、 かえる', 'シメキリを だらけさせて かえした', 'シメキリを うんと のばすと……'],
+  ['suke', 'すけっと さんじょう', 'オシマイとの たたかいに むらの なかまを よんだ', 'オシマイが よぶ なまえを、 むらの だれかに。'],
+  ['nise', 'ほんものは だれだ', 'オシマイに オシマイを よばせた', 'オシマイが よぶ なまえを、 オシマイに。'],
+  ['kieta', 'きろくが きえた！？', '「きえてしまいました」を そのまま おした', '「だめ！」と いわれても……'],
+  ['oshita', 'おしちゃった', 'さいごの ページで がまん できなかった', '「まって」と いわれても……'],
+  ['nana', 'ななころび', '１どの ぼうけんで ７かい たおれた', 'なんど たおれても だいじょうぶ。'],
+  ['mukizu', 'いちども たおれず', 'いちども たおれずに おわりまで いった', 'たおれる まえに、 たちどまる。'],
 ];
 const HANA = (() => { let d = ''; for (let i = 0; i <= 60; i++) { const u = i / 60, a = u * TAU * 2.6, r = 3 + u * 19; d += (i ? 'L' : 'M') + (50 + Math.cos(a) * r).toFixed(1) + ' ' + (47 + Math.sin(a) * r).toFixed(1); } const R0 = 25, n = 8; for (let i = 0; i < n; i++) { const a0 = i / n * TAU + .2, a1 = (i + 1) / n * TAU + .2, am = (a0 + a1) / 2; const p = (a, r) => (50 + Math.cos(a) * r).toFixed(1) + ' ' + (47 + Math.sin(a) * r).toFixed(1); d += `${i ? 'L' : 'M'}${p(a0, R0)}C${p(a0 - .05, R0 + 17)} ${p(a1 + .05, R0 + 17)} ${p(a1, R0)}`; } return d; })();
+/* よりみちは にじゅうまる */
+const NIJU = (() => { let d = ''; for (const [r, a0] of [[37, -1.9], [22, -1.5]]) for (let i = 0; i <= 34; i++) { const u = i / 34, a = a0 + u * TAU * 1.05, k = r * (1 + Math.sin(a * 2 + r) * .03) + u * 1.6; d += (i ? 'L' : 'M') + (50 + Math.cos(a) * k).toFixed(1) + ' ' + (50 + Math.sin(a) * k * .96).toFixed(1); } return d; })();
 const maruQ = []; let maruBusy = false;
-function found(id) {
-  if (S.found.includes(id)) return; S.found.push(id); if (TEST) return; const f = FOUND.find(q => q[0] === id); maruQ.push(f); if (!maruBusy) nextMaru();
+/* いままでの 冒険ぜんぶで 見つけたもの */
+const foundAll = () => new Set([...(meta.get().found || []), ...S.found]);
+const tally = (name, list, all = foundAll()) => `${name} ${Z(list.filter(q => all.has(q[0])).length)}／${Z(list.length)}`;
+/* quiet = しずかな場面なので、しるしは 出さずに 記録だけする */
+function found(id, quiet) {
+  if (S.found.includes(id)) return; S.found.push(id); if (TEST) return; meta.set({ found: [...foundAll()] }); if (quiet) return;
+  const side = SIDE.find(q => q[0] === id); maruQ.push(side ? [...side, 1] : FOUND.find(q => q[0] === id)); if (!maruBusy) nextMaru();
 }
 function nextMaru() {
-  const f = maruQ.shift(); if (!f) { maruBusy = false; return; } maruBusy = true; Sfx.maru(); const m = mk('div', 'm', $('#maru'));
-  m.innerHTML = `<svg viewBox="0 0 100 100"><path d="${HANA}" stroke="#fff" stroke-width="10"/><path class="r" d="${HANA}" stroke="#ee3b24" stroke-width="4.6"/></svg><span></span>`; m.querySelector('span').textContent = f[1].replace('ユウ', S.name);
-  if (!calm) m.querySelectorAll('path').forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 620, easing: 'ease-in-out', fill: 'backwards' }); });
-  m.querySelector('span').animate([{ opacity: 0, transform: 'scale(1.4)' }, { opacity: 0, transform: 'scale(1.4)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: 760, fill: 'backwards' });
-  setTimeout(() => { m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => { m.remove(); nextMaru(); }; }, 2300);
+  const f = maruQ.shift(); if (!f) { maruBusy = false; return; } maruBusy = true; const side = f[4], d = side ? NIJU : HANA; side ? Sfx.niju() : Sfx.maru(); const m = mk('div', side ? 'm side' : 'm', $('#maru'));
+  m.innerHTML = `<svg viewBox="0 0 100 100"><path d="${d}" stroke="#fff" stroke-width="${side ? 13 : 10}"/><path class="r" d="${d}" stroke="#ee3b24" stroke-width="${side ? 6 : 4.6}"/></svg><span></span>`; m.querySelector('span').textContent = f[1].replace('ユウ', S.name);
+  if (!calm) m.querySelectorAll('path').forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: side ? 380 : 620, easing: 'ease-in-out', fill: 'backwards' }); });
+  m.querySelector('span').animate([{ opacity: 0, transform: 'scale(1.4)' }, { opacity: 0, transform: 'scale(1.4)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: side ? 520 : 760, fill: 'backwards' });
+  setTimeout(() => { m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => { m.remove(); nextMaru(); }; }, side ? 1900 : 2300);
 }
 
 /* ---- 上の表示 ---- */
@@ -263,6 +315,7 @@ const maxHp = (lv = S.lv) => Math.min(9999, 20 + Math.max(0, lv - 1) * 6);
 const atkOf = () => 4 + Math.max(0, S.lv - 1) * 2 + S.wpn;
 function drawStatus() {
   const m = maxHp(); $('#snm').textContent = S.name; $('#slv').textContent = 'Lv' + S.lv; $('#shp').textContent = S.hp + '/' + m; $('#sgd').textContent = S.gold + 'G';
+  const st = $('#status'), tight = () => [...st.querySelectorAll('b,span')].some(e => e.scrollWidth > e.clientWidth + 1); st.style.fontSize = ''; for (let f = 16; f > 9 && tight(); f--) st.style.fontSize = f + 'px';
   const b = $('#hpb'), u = S.hp / m; b.firstElementChild.style.width = clamp(u * 100, 0, 100) + '%'; b.className = u <= .2 ? 'dan' : u <= .5 ? 'low' : '';
 }
 function area(a) { game.dataset.area = a; }

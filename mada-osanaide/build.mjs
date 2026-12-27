@@ -36,9 +36,9 @@ const scripts = await Promise.all(SCRIPTS.map((name) => text(`src/${name}.js`)))
 const used = new Set([page, ...scripts].join(""));
 const printed = [...new Set([...used, ...KANA, ...BASE])].filter((c) => c >= " ");
 const isJapanese = (c) => c.codePointAt(0) > 0x2ff || c === "…";
-// 赤ペンの文字は「発見」の名前にしか使わない
-const found = scripts[SCRIPTS.indexOf("ui")].match(/const FOUND = \[(.*?)\n\];/s)[1];
-const penned = [...new Set([...[...found.matchAll(/\['\w+', '([^']+)'/g)].flatMap((m) => [...m[1]]), ...KANA])];
+// 赤ペンの文字は「はなまる」と「よりみち」の名前にしか使わない
+const records = [...scripts[SCRIPTS.indexOf("ui")].matchAll(/const (?:FOUND|SIDE) = \[(.*?)\n\];/gs)].map((m) => m[1]).join("");
+const penned = [...new Set([...[...records.matchAll(/\['\w+', '([^']+)'/g)].flatMap((m) => [...m[1]]), ...KANA])];
 
 const fonts = [
   "/* フォント（使う文字だけ埋めこみ） ライセンス全文は OFL.txt",

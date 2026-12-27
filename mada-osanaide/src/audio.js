@@ -94,6 +94,7 @@ const Sfx = new Proxy({
   swap() { const t = Snd.ctx.currentTime; hiss({ d: .15, f: 900, to: 6000, type: 'bandpass', v: .9 }); tone({ f: 700, to: 1400, d: .09, w: 'p25', v: .09 }); tone({ t: t + .22, f: 1760, d: .05, w: 'p50', v: .1 }); tone({ t: t + .22, f: 220, d: .05, w: 'triangle', v: .3 }); },
   pochi() { tone({ f: 1050, to: 1500, d: .07, w: 'p25', v: .13 }); },
   maru() { const t = Snd.ctx.currentTime; for (let i = 0; i < 5; i++) hiss({ t: t + i * .11, d: .1, f: 2600 + i * 300, type: 'bandpass', v: .8 }); ['C6', 'E6', 'G6', 'C7'].forEach((n, i) => tone({ t: t + .52 + i * .06, f: hz(midi(n)), d: .1, w: 'p25', v: .1 })); },
+  niju() { const t = Snd.ctx.currentTime; for (let i = 0; i < 3; i++) hiss({ t: t + i * .1, d: .09, f: 2400 + i * 300, type: 'bandpass', v: .7 }); ['G5', 'C6'].forEach((n, i) => tone({ t: t + .32 + i * .07, f: hz(midi(n)), d: .1, w: 'p25', v: .09 })); },
   hit() { hiss({ d: .18, f: 3600, to: 300, v: 1.1 }); tone({ f: 210, to: 60, d: .14, w: 'p50', v: .34 }); },
   hurt() { hiss({ d: .22, f: 2200, to: 200, v: 1.1 }); tone({ f: 330, to: 80, d: .2, w: 'p25', v: .32 }); },
   boom() { const t = Snd.ctx.currentTime; hiss({ d: .9, f: 5000, to: 90, v: .62 }); tone({ f: 130, to: 28, d: .8, w: 'triangle', v: .55, s: .8, k: .4 }); for (let i = 0; i < 6; i++) tone({ t: t + i * .045, f: 900 - i * 120, to: 120, d: .1, w: 'p50', v: .13 }); },

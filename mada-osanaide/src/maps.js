@@ -27,7 +27,7 @@ const Mp = { def: null, x: 0, y: 0, px: 0, py: 0, dir: 'u', mv: null, path: [], 
 const DIR = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 const objAt = (x, y) => Mp.def.objs.find(o => !o.gone && o.x === x && o.y === y);
 const blocked = (x, y) => Mp.def.solid(x, y) || (() => { const o = objAt(x, y); return o && !o.pass; })();
-function enterMap(def, x, y, dir = 'u') { Object.assign(Mp, { def, x, y, px: x, py: y, dir, mv: null, path: [], goal: null, trail: [], cam: null, free: false }); St.mode = TEST ? 'none' : 'map'; }
+function enterMap(def, x, y, dir = 'u') { Object.assign(Mp, { def, x, y, px: x, py: y, dir, mv: null, path: [], goal: null, trail: [], cam: null, free: false, down: false }); St.mode = TEST ? 'none' : 'map'; }
 function mapEvent() { const w = waiter(); Mp.w = w; Mp.free = true; padOn(true); if (TEST && window.__bot) queueMicrotask(() => window.__bot('map', Mp)); return w.p; }
 function fire(e) { if (!Mp.free) return; Mp.free = false; Mp.path = []; Mp.goal = null; padOn(false); Mp.w.done(e); }
 function facing() { const [dx, dy] = DIR[Mp.dir]; let o = objAt(Mp.x + dx, Mp.y + dy); if (o && o.talk) return o; for (const k of 'udlr') { const q = objAt(Mp.x + DIR[k][0], Mp.y + DIR[k][1]); if (q && q.talk) { o = q; return q; } } return null; }
@@ -63,6 +63,8 @@ function padOn(on) {
 }
 function updateAct() { const a = $('#act'); if (!a) return; const o = facing(); a.disabled = !o || !Mp.free; a.textContent = o ? o.verb || 'はなす' : 'しらべる'; }
 
+/* たおれた すがた（90度 たおすだけ） */
+const lying = () => lying.c ||= (() => { const im = SP.hd0, c = mkc(im.height, im.width), g = c.getContext('2d'); g.translate(0, im.width); g.rotate(-Math.PI / 2); g.drawImage(im, 0, 0); return c; })();
 /* ---- 描く ---- */
 St.draw.map = (g, W, H) => {
   mapUpdate(); const D = Mp.def, t = St.t; if (!D) return; const cam = Mp.cam || [Mp.px * 16 + 8, Mp.py * 16 + 4];
@@ -73,7 +75,7 @@ St.draw.map = (g, W, H) => {
   D.things?.(add, cx, cy, W, H, t);
   D.objs.forEach((o, i) => { if (o.gone || !o.im) return; const im = typeof o.im === 'function' ? o.im(t) : o.im, bob = o.bob && !calm ? (Math.floor(t / 460 + i * .7) & 1) : 0; add(im, o.x * 16 + 8 + (o.ox || 0), o.y * 16 + 15 + (o.oy || 0), o.y * 16 + 15 + (o.oz || 0), { bob, sh: o.sh }); });
   if (!D.noHero) {
-    const wk = Mp.mv ? (Math.floor((t - Mp.mv.t) / (STEP / 2)) + Mp.n) & 1 : 0, dk = Mp.dir === 'l' ? 's' : Mp.dir === 'r' ? 'r' : Mp.dir; add(SP['h' + dk + wk], Mp.px * 16 + 8, Mp.py * 16 + 15, Mp.py * 16 + 15.1, { sh: 1 });
+    const wk = Mp.mv ? (Math.floor((t - Mp.mv.t) / (STEP / 2)) + Mp.n) & 1 : 0, dk = Mp.dir === 'l' ? 's' : Mp.dir === 'r' ? 'r' : Mp.dir; add(Mp.down ? lying() : SP['h' + dk + wk], Mp.px * 16 + 8, Mp.py * 16 + 15, Mp.py * 16 + 15.1, { sh: 1 });
     if (S.follow && Mp.trail.length) { const a = Mp.trail[0], b = Mp.trail[1] || a, u = Mp.mv ? clamp((t - Mp.mv.t) / STEP, 0, 1) : 1, x = lerp(b[0], a[0], u), y = lerp(b[1], a[1], u); add(a[2] === 'r' ? SP.tamaR : SP.tama, x * 16 + 8, y * 16 + 15, y * 16 + 14.5, { sh: 1, bob: Mp.mv ? wk : 0 }); }
   }
   L.sort((a, b) => a.z - b.z); for (const q of L) { const x = Math.round(q.x - q.im.width / 2) - cx, y = Math.round(q.y) - q.im.height - cy; if (x > W || y > H || x + q.im.width < 0 || y + q.im.height < 0) continue; if (q.o?.sh !== 0 && q.o) { g.fillStyle = 'rgba(43,33,64,.25)'; g.fillRect(x + 3, y + q.im.height - 2, q.im.width - 6, 2); g.fillRect(x + 5, y + q.im.height, q.im.width - 10, 1); } g.drawImage(q.im, x, y - (q.o?.bob || 0)); }
@@ -101,7 +103,7 @@ function villageDef(o = {}) {
       add(A.fence, 5 * 16 + 8, 14 * 16 - 2); add(A.fence, 8 * 16 + 8, 14 * 16 - 2);
       for (const e of D.show.extra) add(SP.vill[e.k], e.x * 16 + 8 + e.dx, e.y * 16 + 14 + e.dy, e.y * 16 + 14 + e.dy, { bob: calm ? 0 : Math.floor(St.t / 420 + e.k) & 1, sh: 1 });
     },
-    over(g, cx, cy, W, H, t) { /* 遮断機 */ const x = 5.6 * 16 - cx, y = 1 * 16 + 5 - cy, op = S.f.gate; g.fillStyle = INK; g.fillRect(x - 3, y - 8, 7, 18); g.fillStyle = '#cdd6ec'; g.fillRect(x - 2, y - 7, 5, 16); if (!op) { g.fillStyle = INK; g.fillRect(x + 2, y - 4, 45, 6); for (let i = 0; i < 6; i++) { g.fillStyle = i & 1 ? '#fffefa' : '#ee3b24'; g.fillRect(x + 3 + i * 7, y - 3, 7, 4); } } else { g.fillStyle = INK; g.fillRect(x - 2, y - 46, 6, 40); for (let i = 0; i < 5; i++) { g.fillStyle = i & 1 ? '#fffefa' : '#ee3b24'; g.fillRect(x - 1, y - 45 + i * 7, 4, 7); } } if (!calm) { const cl = t * .006 % 420; g.fillStyle = 'rgba(43,33,64,.10)'; g.beginPath(); g.ellipse(cl - 90, 70 - cy * .4, 60, 22, 0, 0, TAU); g.fill(); } },
+    over(g, cx, cy, W, H, t) { /* 遮断機 */ const x = 5.6 * 16 - cx, y = 1 * 16 + 5 - cy, op = S.f.gate || S.f.pop === 0; g.fillStyle = INK; g.fillRect(x - 3, y - 8, 7, 18); g.fillStyle = '#cdd6ec'; g.fillRect(x - 2, y - 7, 5, 16); if (!op) { g.fillStyle = INK; g.fillRect(x + 2, y - 4, 45, 6); for (let i = 0; i < 6; i++) { g.fillStyle = i & 1 ? '#fffefa' : '#ee3b24'; g.fillRect(x + 3 + i * 7, y - 3, 7, 4); } } else { g.fillStyle = INK; g.fillRect(x - 2, y - 46, 6, 40); for (let i = 0; i < 5; i++) { g.fillStyle = i & 1 ? '#fffefa' : '#ee3b24'; g.fillRect(x - 1, y - 45 + i * 7, 4, 7); } } if (!calm) { const cl = t * .006 % 420; g.fillStyle = 'rgba(43,33,64,.10)'; g.beginPath(); g.ellipse(cl - 90, 70 - cy * .4, 60, 22, 0, 0, TAU); g.fill(); } },
     onStep(x, y) { if (y <= 0) return { type: 'exit' }; },
   };
   return D;
