@@ -98,7 +98,7 @@ function toTokens(slots) { const o = {}; for (const k in slots) { const w = slot
 async function say(tpl, slots = {}, o = {}) {
   unselect(); const hs = toTokens(slots), M = drawSheet(tpl, hs, TEST), has = Object.keys(hs).length > 0;
   cur = { M, hs, o, typing: true, hist: [], has, swaps: 0, pk: JSON.stringify(S.pocket) }; if (tpl) speak(M);
-  S.pages = (S.pages || 0) + 1; setNext(false);
+  S.pages = (S.pages || 0) + 1; setNext(false); if (has) inkOn = !!o.ink; drawInk();
   if (o.mood) Pochi.mood = o.mood;
   await typeOut(cur, o); cur.typing = false;
   if (has && !game.classList.contains('classic')) sheet.querySelectorAll('.w').forEach(t => t.classList.add('hl'));
@@ -147,8 +147,16 @@ win.addEventListener('click', e => {
 /* ---- 言葉をつかむ・入れ替える ---- */
 const holders = () => cur && cur.has ? [...Object.values(cur.hs), ...(pocketOn() ? Object.values(Pk) : [])] : [];
 const same = (a, b) => a !== b && a.word.t === b.word.t && !(a.kind === 'pocket' && b.kind === 'pocket');
-function select(h) { unselect(); sel = h; Sfx.pick(); h.tile.classList.add('sel'); for (const o of holders()) if (o !== h) o.tile.classList.add(same(h, o) ? 'can' : 'dim'); if (!game.classList.contains('classic')) penCircle(h.tile); cur?.o.onPick?.(h); }
-function unselect() { if (sel) { sel = null; } document.querySelectorAll('.w').forEach(t => t.classList.remove('sel', 'can', 'dim')); penClear('circle'); }
+const undoable = (a, b) => { const t = cur.hist[cur.hist.length - 1]; return !!t && (t[0] === a && t[1] === b || t[0] === b && t[1] === a); };
+/* インクが なくて いれかえられない組み合わせか（もどすだけなら できる） */
+const short = (a, b) => cur.o.ink && S.ink < 1 && !undoable(a, b);
+const fits = (a, b) => same(a, b) && !short(a, b) && !cur.o.veto?.(a, b);
+/* ことばを えらぶ。いれかえる相手が ひとつも ないときは えらべない（false） */
+function select(h) {
+  const all = holders(), ps = all.filter(o => same(h, o) && !cur.o.veto?.(h, o)), to = ps.filter(o => fits(h, o)); if (!ps.length && all.some(o => same(h, o))) { stuck(h); return false; } if (ps.length && !to.length) { noInk(); return false; }
+  unselect(); sel = h; Sfx.pick(); h.tile.classList.add('sel'); for (const o of all) if (o !== h) o.tile.classList.add(to.includes(o) ? 'can' : 'dim');
+  if (cur.o.ink && to.some(o => !undoable(h, o))) inkEl.querySelector('.ds').children[S.ink - 1]?.classList.add('next'); if (!game.classList.contains('classic')) penCircle(h.tile); cur?.o.onPick?.(h); }
+function unselect() { if (sel) { sel = null; } document.querySelectorAll('.w').forEach(t => t.classList.remove('sel', 'can', 'dim')); inkEl.querySelector('.next')?.classList.remove('next'); penClear('circle'); }
 /* 1周目の最初の戦闘（黒い窓）では、言葉はまだ動かない。クリアすると動かせて、勝てば隠しエンディング */
 const frozen = () => game.classList.contains('classic') && !meta.get().cleared;
 const stuck = h => { Sfx.no(); h.tile.firstChild.animate?.([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 180 }); };
@@ -163,14 +171,14 @@ const buzz = ms => { try { if (!TEST) navigator.vibrate?.(ms); } catch { } };
 const wiggle = t => t.animate?.([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 180 });
 function swap(a, b, by) {
   if (!by && (cur.busy || frozen())) return false;
-  const top = cur.hist[cur.hist.length - 1], undo = top && ((top[0] === a && top[1] === b) || (top[0] === b && top[1] === a)) && !by;
+  const undo = !by && undoable(a, b);
   if (!by && cur.o.veto?.(a, b)) { unselect(); return false; }
-  if (!by && cur.o.ink) { if (undo) S.ink = Math.min(S.inkMax, S.ink + 1); else if (S.ink < 1) { unselect(); Sfx.no(); shakeInk(); say1('インクが たりない！\nつぎの ターンで １つ たまるよ。', 2200); cur.o.onDry?.(); return false; } else S.ink--; drawInk(); }
+  if (!by && cur.o.ink) { if (short(a, b)) { noInk(); return false; } inkFly(undo ? a.tile : null, undo ? null : a.tile); S.ink = undo ? Math.min(S.inkMax, S.ink + 1) : S.ink - 1; }
   if (by) cur.hist.length = 0; else if (undo) cur.hist.pop(); else if (!by) { cur.hist.push([a, b]); S.swaps++; }
   unselect(); const ta = a.tile, tb = b.tile, ra = ta.getBoundingClientRect(), rb = tb.getBoundingClientRect();
   [a.word, b.word] = [b.word, a.word]; a.tile = tb; b.tile = ta; ta._h = b; tb._h = a;
   const put = h => { if (h.kind === 'pocket') { dressPocket(h); } else { h.tile.style.cssText = ''; sheet.append(h.tile); h.tile.className = 'w ' + h.word.t + (game.classList.contains('classic') ? '' : ' hl'); } };
-  put(a); put(b); relayout(cur.M);
+  put(a); put(b); relayout(cur.M); drawInk();
   if (!TEST) { flyFrom(ta, ra); flyFrom(tb, rb); if (!game.classList.contains('classic')) penSwap(ra, rb); }
   Sfx.swap(); buzz(12); speak(cur.M); cur.swaps++; savePocket(); cur.o.onChange?.(cur.hs); if (!by) { hideBal(); cur.o.onSwap?.(a, b, undo); } return true;
 }
@@ -189,10 +197,10 @@ function tileDown(e) {
 }
 function tileMove(e) {
   if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.on) { if (Math.hypot(dx, dy) < 9 || !cur?.has || cur.typing || !(cur.w || cur.o.noNext)) return; if (frozen()) { if (!drag.no) { drag.no = true; stuck(drag.h); } return; } drag.on = true; if (sel !== drag.h) select(drag.h); penClear('circle'); drag.t.classList.add('drag'); }
-  drag.t.style.transform = `${drag.tr} translate(${dx}px,${dy}px)`; const o = under(e, drag.t); document.querySelectorAll('.w.want2').forEach(q => q.classList.remove('want2')); if (o && same(o, drag.h)) o.tile.classList.add('want2');
+  if (!drag.on) { if (drag.no || Math.hypot(dx, dy) < 9 || !cur?.has || cur.typing || !(cur.w || cur.o.noNext)) return; if (frozen()) { if (!drag.no) { drag.no = true; stuck(drag.h); } return; } if (sel !== drag.h && select(drag.h) === false) { drag.no = true; return; } drag.on = true; penClear('circle'); drag.t.classList.add('drag'); }
+  drag.t.style.transform = `${drag.tr} translate(${dx}px,${dy}px)`; const o = under(e, drag.t); document.querySelectorAll('.w.want2').forEach(q => q.classList.remove('want2')); if (o && fits(drag.h, o)) o.tile.classList.add('want2');
 }
-function under(e, t) { t.style.pointerEvents = 'none'; let q = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.w,.slot'); t.style.pointerEvents = ''; if (q?.classList.contains('slot')) q = q.querySelector('.w'); if (!q && drag) { let bd = 46; for (const h of holders()) { if (h === drag.h || !same(h, drag.h)) continue; const r = h.tile.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < bd) { bd = d; q = h.tile; } } } return q?._h || null; }
+function under(e, t) { t.style.pointerEvents = 'none'; let q = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.w,.slot'); t.style.pointerEvents = ''; if (q?.classList.contains('slot')) q = q.querySelector('.w'); if (!q && drag) { let bd = 46; for (const h of holders()) { if (h === drag.h || !fits(drag.h, h)) continue; const r = h.tile.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < bd) { bd = d; q = h.tile; } } } return q?._h || null; }
 function tileUp(e) {
   const d = drag; if (!d) return; drag = null; d.t.removeEventListener('pointermove', tileMove); d.t.removeEventListener('pointerup', tileUp); d.t.removeEventListener('pointercancel', tileUp);
   if (!d.on) { if (e.type === 'pointerup' && !d.no) tapTile(d.t._h); return; }
@@ -211,8 +219,23 @@ const savePocket = () => { for (const k in Pk) S.pocket[k] = Pk[k].word.v; };
 const pocketOn = () => !pocketEl.classList.contains('off') && !game.classList.contains('classic');
 function showPocket(on) { pocketEl.classList.toggle('off', !on); }
 const desk = $('#desk'), ctlOn = on => desk.classList.toggle('ctl', on);
-function drawInk() { const e = $('#inkw'); e.replaceChildren(); e.style.display = S.battle ? '' : 'none'; e.setAttribute('aria-label', 'インク ' + S.ink); for (let i = 0; i < S.inkMax; i++) mk('i', 'drop' + (i < S.ink ? ' on' : ''), e); }
-function shakeInk() { const e = $('#inkw'); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); }
+
+/* ---- インク ----  のこりの数だけ いれかえられる。inkOn = いまの文は インクを つかう */
+const inkEl = $('#ink'); let inkOn = false, inkN = -1, inkM = -1, dryN = 0;
+const again = (e, c) => { e.classList.remove('shake', 'tell'); void e.offsetWidth; e.classList.add(c); };
+function drawInk() {
+  const n = S.ink, m = S.inkMax, on = inkOn && S.battle && m < 10, was = inkN; game.classList.toggle('inked', on);
+  const t = cur?.hist?.[cur.hist.length - 1], dry = on && n < 1 && !!cur?.has && !!cur.o.ink; game.classList.toggle('dried', dry); for (const h of holders()) h.tile.classList.toggle('undo', !!t && t.includes(h));
+  if (n === inkN && m === inkM) return; inkN = n; inkM = m; const ds = inkEl.querySelector('.ds'), b = inkEl.querySelector('canvas'), q = b.getContext('2d'); ds.replaceChildren();
+  for (let i = 0; i < m && i < 9; i++) { const d = mk('i', 'drop' + (i < n ? ' on' : ''), ds); if (on && !calm && i < n && i >= was) d.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.6)', offset: .6 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' }); }
+  q.clearRect(0, 0, 11, 13); if (n < 10) q.drawImage(numPic(String(n), '#ee3b24'), 0, 0); if (on && !calm && was !== n) b.animate([{ transform: 'scale(1.7)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); inkEl.setAttribute('aria-label', `インク ${n}。 いれかえ あと ${n}かい`);
+}
+/* しずくが ことばへ とんでいく（もどすときは ぎゃく） */
+function inkFly(from, to) {
+  if (TEST || calm) return; const g = game.getBoundingClientRect(), dr = inkEl.querySelectorAll('.drop'), at = e => { const r = (e || dr[Math.max(0, S.ink - (from ? 0 : 1))] || inkEl).getBoundingClientRect(); return [r.left - g.left + r.width / 2 - 6, r.top - g.top + r.height / 2 - 8]; }, [x, y] = at(from), [u, v] = at(to), d = mk('i', 'drop on flyd', game);
+  d.animate([{ opacity: 1, transform: `translate(${x}px,${y}px) scale(1.2)` }, { opacity: 1, transform: `translate(${(x + u) / 2}px,${Math.min(y, v) - 16}px) scale(1.7)`, offset: .45 }, { opacity: 1, transform: `translate(${u}px,${v}px) scale(.7)` }], { duration: 250, easing: 'ease-in' }).onfinish = () => d.remove();
+}
+function noInk() { unselect(); Sfx.no(); again(inkEl, 'shake'); say1(F?.pips !== undefined ? 'インクは もう ないよ。\nいまは ▼を おそう。' : dryN++ & 1 ? '『まもる』を えらぶと\nインクが ２つ ふえるよ。' : 'インクが ないと\nいれかえられない。\nつぎの ターンで ふえるよ。', 2600); }
 
 /* ---- コマンド ---- */
 function choose(list, o = {}) {
