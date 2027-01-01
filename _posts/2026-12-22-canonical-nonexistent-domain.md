@@ -3,7 +3,7 @@ tags: SEO Next.js SearchConsole
 title: canonicalが存在しないドメインを指していたのでsitemap 1,358URLが全部そっち向きだった
 ---
 
-[埼玉の補助金ナビ](https://kosodate.taross-f.dev/)（1,358URL）の検索流入がほとんどなかった。
+[埼玉の補助金ナビ](https://saitama-hojokin.taross-f.dev/)（1,358URL）の検索流入がほとんどなかった。
 
 # 原因
 
