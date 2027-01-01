@@ -48,7 +48,7 @@
    ・刷られた世界 = ドット(DotGothic16) / プレイヤーの手 = 赤ペン(Klee One, なめらかな線)
    ・だれ=黄 いくつ=水色 なに=桃 の蛍光ペン。色だけに頼らず下線の形も変える
    ------------------------------------------------------------ */
-:root{color-scheme:light;--ink:#2b2140;--paper:#fffefa;--line:#b4ded5;--red:#ee3b24;--name:#ffe14a;--num:#97e2ff;--eff:#ffb7cd;--desk:#f0604a;--deskd:#b8382f;--dot:"Dot","DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace;--pen:"Pen","Klee One","Hiragino Maru Gothic ProN",cursive}
+:root{color-scheme:light;--ink:#2b2140;--paper:#fffefa;--line:#b4ded5;--red:#ee3b24;--name:#ffe14a;--num:#97e2ff;--eff:#ffb7cd;--desk:#f0604a;--deskd:#b8382f;--dry:#ded7ea;--dot:"Dot","DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace;--pen:"Pen","Klee One","Hiragino Maru Gothic ProN",cursive}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0d0818;color:var(--ink);font:16px/1.5 var(--dot);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
@@ -84,7 +84,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #plate .row{display:flex;gap:12px;justify-content:space-between}
 #plate .bar{height:8px;background:#d9d3e6;margin-top:1px;width:132px;max-width:100%}
 #plate .bar i{display:block;height:100%;background:var(--red);transition:width .4s steps(14)}
-#plate .pips{display:flex;gap:4px;padding-top:4px}
+#plate .pips{display:flex;gap:4px;align-items:center;font-size:16px}
 #area{position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;font-size:26px;text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .4s}
 #area.on{opacity:1}
 
@@ -129,6 +129,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #bal{position:absolute;right:10px;bottom:calc(100% + 16px);max-width:min(300px,88%);background:var(--paper);padding:8px 13px 9px;font-size:17px;line-height:1.5;z-index:9;white-space:pre-wrap;pointer-events:none;transform-origin:88% 120%;animation:pop .22s cubic-bezier(.3,1.7,.5,1)}
 #bal::after{content:"";position:absolute;right:26px;top:calc(100% + 3px);width:15px;height:12px;background:var(--ink);clip-path:polygon(0 0,100% 0,70% 100%)}
 #bal::before{content:"";position:absolute;right:29px;top:calc(100% - 1px);width:9px;height:9px;background:var(--paper);clip-path:polygon(0 0,100% 0,70% 100%);z-index:1}
+.inked #bal:not(.boss){bottom:calc(100% + 37px)}
+.inked #bal:not(.boss)::after{height:32px}.inked #bal:not(.boss)::before{height:25px}
+@media (max-width:350px){.inked #bal:not(.boss)::after{height:12px}.inked #bal:not(.boss)::before{height:9px}}
 #bal.boss{left:14px;right:auto;bottom:auto;top:20%;background:#160e2a;color:#fff;box-shadow:0 -3px 0 #fff,0 3px 0 #fff,-3px 0 0 #fff,3px 0 0 #fff;transform-origin:70% 130%}
 #bal.boss::after{background:#fff;right:auto;left:62%}#bal.boss::before{background:#160e2a;right:auto;left:calc(62% + 3px)}
 @keyframes pop{from{transform:scale(.4)}}
@@ -144,10 +147,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .slot .w::after{opacity:1;bottom:0;left:0;right:0}
 .slot .w>span{height:100%;justify-content:center;align-items:center}
 .slot .w.sel>span,.slot .w.sel::before{transform:translateY(-7px)}
-#inkw{position:absolute;right:0;bottom:3px;width:78px;height:18px;display:flex;gap:4px;justify-content:center;align-items:center}
-.drop{width:11px;height:14px;background:var(--deskd);clip-path:polygon(50% 0,78% 36%,100% 66%,84% 92%,50% 100%,16% 92%,0 66%,22% 36%)}
-.drop.on{background:#fff}
-#inkw.shake{animation:nope .25s 2}
+.drop{width:11px;height:15px;background:var(--dry);clip-path:polygon(50% 0,78% 36%,100% 66%,84% 92%,50% 100%,16% 92%,0 66%,22% 36%)}
+.drop.on{background:var(--red)}
+/* インク＝のこりの いれかえ回数。ことばの すぐ上に、しずくと 数で出す。
+   つかう文のあいだだけ 紙のうしろから 出てくる（出ていなければ ただ） */
+#ink{position:absolute;left:0;bottom:100%;height:28px;padding:0 9px 0 8px;display:flex;align-items:center;gap:6px;background:var(--paper);white-space:nowrap;line-height:28px;transform:translateY(36px);visibility:hidden;transition:transform .2s,visibility 0s .2s}
+.inked #ink{transform:none;visibility:visible;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+#ink .ds{display:flex;gap:3px;margin-right:4px}
+#ink canvas{width:22px;height:26px;margin:1px 2px 0 3px;vertical-align:top;image-rendering:pixelated}
+#ink .next{animation:ready .45s infinite alternate ease-in-out}
+#ink.shake{animation:nope .25s 2}
+#ink.tell{animation:tell .5s 3}
+.flyd{position:absolute;left:0;top:0;z-index:41;opacity:0;pointer-events:none}
+/* インクが ない：ことばの 色も かわく。いま いれかえた2つだけは もどせるので 色を のこす */
+.dried .w:not(.undo){--h:var(--dry)}
+.dried .w:not(.undo)::after{opacity:.3}
+@keyframes ready{to{transform:translateY(-5px) scale(1.25)}}
+@keyframes tell{50%{background:var(--name)}}
 
 .cmds{display:grid;grid-template-columns:1fr 1fr;gap:9px;height:100%}
 .cmds.one{grid-template-columns:1fr}
@@ -211,7 +227,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .big.sub{background:var(--paper);color:var(--ink)}
 
 #game[data-area=page]{--desk:#fffefa;--deskd:#ddd6ea}
-#game.lastpage #status,#game.lastpage #ctl,#game.lastpage #inkw{display:none!important}
+#game.lastpage #status,#game.lastpage #ctl{display:none!important}
 #game.lastpage #stage{margin:15px 15px 3px;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
 #game.lastpage #win{box-shadow:none}
 #game.lastpage .slot{color:var(--ink)}
@@ -252,9 +268,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 /* PC・横長 */
 #game.wide #desk{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);column-gap:28px;padding:16px max(20px,calc(50vw - 540px)) 20px;align-items:center}
 #game.wide #slots{padding-right:0;height:72px}#game.wide .slot{height:72px}#game.wide .slot .hole{height:50px}
-#game.wide #pocket{height:104px}
+#game.wide #pocket{height:72px}
 #game.wide #next{bottom:-15px;right:-32px}
-#game.wide #inkw{right:auto;left:0;bottom:0;justify-content:flex-start;width:auto}
 #game.wide #status{padding-inline:max(20px,calc(50vw - 540px))}
 #game.wide.lastpage{flex-direction:row}
 #game.wide.lastpage #stage{flex:1;margin:22px 6px 22px 22px}
@@ -275,8 +290,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
   <header id="status"><b id="snm">ユウ</b><span id="slv">Lv1</span><div id="hpb"><i></i></div><span id="shp">20/20</span><span id="sgd">0G</span><button id="menub" aria-label="メニュー"><i></i></button></header>
   <div id="stage"><canvas id="cv"></canvas><div id="plate" class="px" hidden></div><div id="area"></div><div id="maru"></div></div>
   <section id="desk">
-    <div id="wa"><div id="win" class="px"><div id="sheet"></div><button id="next" aria-label="▼ つぎへ"></button></div><div id="ctl"></div></div>
-    <div id="pocket" class="off" aria-label="ポケット"><div id="slots"></div><div id="inkw" aria-label="インク"></div></div>
+    <div id="wa"><div id="ink" class="px"><span>インク</span><span class="ds"></span><span>いれかえ</span><span>あと<canvas width="11" height="13"></canvas>かい</span></div><div id="win" class="px"><div id="sheet"></div><button id="next" aria-label="▼ つぎへ"></button></div><div id="ctl"></div></div>
+    <div id="pocket" class="off" aria-label="ポケット"><div id="slots"></div></div>
   </section>
   <p id="sr" aria-live="polite"></p>
   <svg id="pen" aria-hidden="true"></svg>

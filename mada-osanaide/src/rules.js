@@ -16,7 +16,7 @@ let F = null;
 function drawPlate() {
   const p = $('#plate'); if (!F || F.hide) { p.hidden = true; return; } p.hidden = false; const u = clamp(F.hp / F.max * 100, 0, 100);
   if (!p.firstChild) p.innerHTML = '<div class="row"><span></span><span></span></div><div class="bar"><i></i></div><div class="pips"></div>'; const [a, b] = p.querySelectorAll('.row span'); a.textContent = nameOf(F.id); b.textContent = F.hp; p.querySelector('.bar i').style.width = u + '%';
-  const q = p.querySelector('.pips'); q.replaceChildren(); q.style.display = F.pips === undefined ? 'none' : ''; for (let i = 0; i < (F.pipMax || 0); i++) { const d = mk('i', 'drop', q); d.style.background = i < F.pips ? INK : '#d9d3e6'; }
+  const q = p.querySelector('.pips'); q.replaceChildren('インク'); q.style.display = F.pips === undefined ? 'none' : ''; for (let i = 0; i < (F.pipMax || 0); i++) { const d = mk('i', 'drop', q); d.style.background = i < F.pips ? INK : '#d9d3e6'; }
 }
 function heal(n) { S.hp = Math.min(maxHp(), S.hp + n); }
 
@@ -122,7 +122,8 @@ async function judge() {
 const CMDS = [{ id: 'atk', label: 'たたかう' }, { id: 'pray', label: 'いのる' }, { id: 'guard', label: 'まもる' }, { id: 'run', label: 'にげる' }];
 async function heroTurn(cfg) {
   setNext(false); unselect(); cur = null; sheet.replaceChildren();
-  const c = await choose(CMDS, { kind: 'battle' }); F.guard = false;
+  inkOn = true; drawInk(); const q = choose(CMDS, { kind: 'battle' }); if (F.gain && F.cfg.fallHint && !S.f.talked.ink) { S.f.talked.ink = 1; say1('ターンが かわると\nインクが １つ もどるよ。', 4200); again(inkEl, 'tell'); }
+  const c = await q; F.guard = false;
   if (c === 'atk') {
     const many = B.clones > 0 && (!B.cloneSpr || B.cloneAlly), n = cap(Math.max(1, atkOf() + Math.floor(rnd() * 3) - 1) * (1 + (many ? B.clones : 0))), crit = !cfg.noCrit && rnd() < .09;
     await act(many ? '{A}たちの こうげき！\n{B}に {N}の {E}！' : crit ? '{A}の みごとな\nいちげき！ {B}に\n{N}の {E}！' : '{A}の こうげき！\n{B}に {N}の {E}！', { A: 'hero', B: F.id, N: crit ? n * 3 : n, E: 'dmg' }, cfg.hook?.('atk') || {});
@@ -173,7 +174,7 @@ async function battle(cfg) {
     return await judge() || await poisonTick();
   };
   while (!res) {
-    F.turn++; if (F.turn > 1) { S.ink = Math.min(S.inkMax, S.ink + 1); upd(); } if (F.turn > 80) { F.gone = true; res = 'gone'; break; }
+    F.turn++; if (F.turn > 1) { F.gain = S.ink < S.inkMax; S.ink = Math.min(S.inkMax, S.ink + 1); upd(); } if (F.turn > 80) { F.gone = true; res = 'gone'; break; }
     for (const sn = snapTurn(); ;) { res = await turn(); if (res !== 'lose' || cfg.raw) break; await gameOver(); F.fell = 1; backTurn(sn); if (cfg.song) play(cfg.song); await coverOut(420); }
   }
   hideBal(); B.ghost = null; if (TEST) window.__turns?.(cfg.foe, F.turn, res); if (cfg.keep) return res;

@@ -49,7 +49,7 @@ async function tutorial() {
       });
       else if (acts === 2) await act('{A}の たいあたり！\n{B}に {N}の {E}！', { A: 'moji', B: 'hero', N: 9, E: 'dmg' }, {
         lock: c => { if (c.hs.B.word.v !== 'hero' || c.hs.N.word.v !== 9 || c.hs.E.word.v !== 'dmg') return false; say1('まだ ▼を おさないで！\n９を ０と いれかえて。'); return true; },
-        onReady: hs => { showPocket(true); Sfx.maru(); say1('これは きみの ポケット。\nみずいろの ９を、 ０と\nいれかえて みて。'); want(hs.N, Pk.num); }, onSwap: (a, b) => { unwant(); if (S.pocket.num === 9) say1('９は もらっちゃおう。\nいれかえる たびに\nインクを １つ つかうよ。'); },
+        onReady: hs => { showPocket(true); Sfx.maru(); say1('これは きみの ポケット。\nみずいろの ９を、 ０と\nいれかえて みて。'); want(hs.N, Pk.num); }, onSwap: (a, b) => { unwant(); if (S.pocket.num === 9) { say1(`９は もらっちゃおう。\nインクが １つ へったね。\nあと ${Z(S.ink)}かい いれかえられる。`); again(inkEl, 'tell'); } },
       });
       else if (acts % 4 === 3) await note('もじもじは\nもじもじ している。');
       else await act(ATK, { A: 'moji', B: 'hero', N: half(acts & 1 ? 9 : 6), E: 'dmg' });
@@ -122,7 +122,7 @@ async function village() {
   }
 
   enterMap(D, Mp.back === 'n' ? 6 : 6, 13, 'u'); Mp.back = 0; F = null; showPocket(true); area('village'); upd(); fit(); play('village'); await coverOut(420); bg(areaName('はじまりの むら'));
-  if (!f.vin) { f.vin = 1; await say('ポチ「むらだ！\nひとの ことばも、 ▼を\nおすまで きまってないよ。」'); await say('ポチ「きにいった ことばは\nポケットに いれていこう。\nめざすは きたの もんだ。」'); }
+  if (!f.vin) { f.vin = 1; await say('ポチ「むらだ！ ここでは\nインクなしで、 ひとの\nことばも かえられるよ。」'); await say('ポチ「きにいった ことばは\nポケットに いれていこう。\nめざすは きたの もんだ。」'); }
   for (; ;) {
     await promptLine(f.talked.any ? 'はじまりの むら' : 'タップで あるく。\nひとに さわると はなせる。'); const e = await mapEvent(); if (e.type === 'exit') break; f.talked.any = 1; const was = JSON.stringify(S); await e.o.talk(); hideBal(); if (S.hp < 1) await faint(was, e.o.id); upd(); save();
   }
@@ -253,7 +253,7 @@ async function tug() {
   for (; ;) {
     if (bad() && S.ink < 1) {
       locked = true; await sleep(900); Pochi.mood = 'worry'; say1('インクが……もう ない？'); await sleep(1700); say1('……ぼくのを、 つかって。'); await sleep(1500);
-      if (!TEST) { const a = nextB.getBoundingClientRect(), b = $('#inkw').getBoundingClientRect(); nextB.classList.add('on'); Sfx.inkup(); await tween(1100, u => Pochi.fill = 1 - u); } Pochi.fill = 1; Pochi.hollow = S.hollow = true; S.ink = 1; gave = true; upd(); say1('……えへへ。 からっぽ。'); locked = false;
+      if (!TEST) { nextB.classList.add('on'); Sfx.inkup(); await tween(1100, u => Pochi.fill = 1 - u); inkFly(nextB, null); await sleep(240); } Pochi.fill = 1; Pochi.hollow = S.hollow = true; S.ink = 1; gave = true; upd(); say1('……えへへ。 からっぽ。'); locked = false;
     }
     const go = c.go = waiter(); c.w = go; setNext(true); if (TEST) queueMicrotask(() => window.__bot('tug', c, bad)); const e = await go.p; c.w = null; c.go = null; hideBal();
     if (e === 'swap') { if (!bad() && F.pips > 0) { await sleep(160); await steal(); continue; } if (!bad()) say1(gave ? 'おして！ いまの うちに！' : 'もう あいつに インクは\nない。 いまだ！'); continue; }
