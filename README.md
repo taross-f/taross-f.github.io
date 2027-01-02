@@ -61,11 +61,15 @@ PFX・PEM 変換 / CSS 圧縮 / UUID 生成 / OGP 確認 / Unix Timestamp 変換
 cd teirei-kaigi
 npm install
 npm run build              # dist/ を生成
+rm -rf ../apps/teirei-kaigi/*        # 古い assets/ を残さない（ファイル名が毎回変わるため）
 cp -r dist/* ../apps/teirei-kaigi/   # 成果物を配信ディレクトリへ反映
 ```
 
 `vite.config.js` の `base` は `/apps/teirei-kaigi/` を設定済みです。
 `apps/teirei-kaigi/` のファイルは手で編集せず、必ず再ビルドして更新してください。
+
+参加者と部屋の映像は、Blender で作った CG（`src/studio/cg/`）です。作り直すときだけ
+`teirei-kaigi/cg/build.sh` を使います。ふだんのビルドには要りません。
 
 **まだ▼をおさないで**（`/apps/mada-osanaide/`）はフレームワークなしの JavaScript 製ゲームです。
 `mada-osanaide/src/` を1枚の HTML にまとめ、使う文字だけに切り詰めたフォントを埋めこんで `apps/mada-osanaide/` に書き出します。

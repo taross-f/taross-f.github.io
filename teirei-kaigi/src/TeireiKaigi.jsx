@@ -1,572 +1,40 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
-import { Avatar, RoomBackground, sceneViewBox, MIN_ASPECT, MAX_ASPECT } from "./scene";
-import { BASE_PARTICIPANTS, SELF } from "./participants";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { track } from "./analytics";
+import {
+  ANOMALIES, ANOMALY_RATE, DAYS, MEETING_SECONDS, buildView, pickAnomaly, recordAnomalyId,
+  loadUsedAnomalies, saveUsedAnomalies, loadDiscovered, saveDiscovered,
+  loadCleared, saveCleared, loadEndlessBest, saveEndlessBest,
+} from "./anomalies";
+import { SELF } from "./participants";
+import { studio } from "./studio";
 import {
   ensureAudio, loadSoundEnabled, isSoundEnabled, setSoundEnabled,
   playClick, playLeave, playCaption, playSilence,
   playStart, playSuccess, playFail, playClear, playTick,
 } from "./sound";
+import { Lobby } from "./screens/Lobby";
+import { Connecting } from "./screens/Connecting";
+import { Meeting } from "./screens/Meeting";
+import { Interlude } from "./screens/Interlude";
+import { Disconnected } from "./screens/Disconnected";
+import { Clear } from "./screens/Clear";
+import { Zukan } from "./screens/Zukan";
 
 // ============================================================
-// 定例会議 — 8番出口ライク・ビデオ会議異変探し プロトタイプ v2
+// 定例会議 — 8番出口ライク・ビデオ会議異変探し
 // ルール: 異変を感じたら「退出」/ 異変がなければ最後まで残る
 // 月曜から金曜まで判断を間違えなければクリア。
+//
+// このファイルは進行(状態遷移・判定・計測)だけを持つ。見た目は screens/ と styles.css、
+// 会議タイルの映像は studio/、異変の定義は anomalies.js。
 // ============================================================
 
-// Google Analytics(gtag)イベント送信。index.html で gtag を読み込み済み。
-// 開発時(vite)やトラッキング拒否環境では gtag が無いので黙って無視する。
-function track(name, params) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag("event", name, params || {});
-  }
-}
+// スマホのブラウザの枠の色を、明るい画面(参加前・正解)と暗い画面(会議・失敗)に合わせる
+const DARK_PHASES = new Set(["connecting", "meeting", "endlessover", "anomalies"]);
+const THEME = { light: "#e6eae7", dark: "#17191c" };
 
-const MEETING_SECONDS = 35;
-const DAYS = ["月", "火", "水", "木", "金"];
-const ANOMALY_RATE = 0.66;
-const USED_STORAGE_KEY = "tk_used_anomalies";
-// 図鑑用: 一度でも見破った異変の永続記録。USED と違いリセットしない(全制覇トロフィー判定に使う)。
-const DISCOVERED_STORAGE_KEY = "tk_discovered_anomalies";
-// クリア済みフラグ: 一度でも金曜まで完走したか。異変図鑑とエンドレスモードの解放条件に使う(永続)。
-const CLEARED_STORAGE_KEY = "tk_cleared";
-// エンドレスモードの最高連続正解数(永続)。クリア済みの人だけが遊べる。
-const ENDLESS_BEST_KEY = "tk_endless_best";
-
-const CAPTIONS = [
-  "では、本日の定例を始めます。",
-  "進捗ですが、概ね予定どおりです。",
-  "課題管理表は後ほど共有します。",
-  "来週のリリースについてですが…",
-  "他に共有事項のある方はいますか。",
-  "では、引き続きよろしくお願いします。",
-];
-const CLOSING = "では、終わります。お疲れさまでした。";
-
-const CREEPY_CAPTIONS = [
-  "では、本日の定例を始めます。",
-  "進捗ですが、概ね予定どおりです。",
-  "あなたの進捗は、全員が知っています。",
-  "明日も、ここにいてください。",
-  "他に共有事項のある方は、いませんね。",
-  "では、引き続き見ています。",
-];
-const CREEPY_CLOSING = "では、終わります。まだ、いますね。";
-
-const ANOMALIES = [
-  // ---- 文字系 ----
-  {
-    id: "caption",
-    label: "司会の発言が不気味だった",
-    apply: (v) => { v.captions = CREEPY_CAPTIONS; v.closing = CREEPY_CLOSING; },
-  },
-  {
-    id: "title",
-    label: "会議名が「目次定例」になっていた",
-    apply: (v) => { v.title = "目次定例"; },
-  },
-  {
-    id: "speaker",
-    label: "字幕の話者が「あなた」になっていた",
-    apply: (v) => { v.speaker = "あなた"; },
-  },
-  {
-    id: "samename",
-    label: "全員の名前が「田中」になっていた",
-    apply: (v) => {
-      v.participants = v.participants.map(p => ({ ...p, name: "田中" }));
-      v.selfName = "田中";
-    },
-  },
-  {
-    id: "reversed",
-    label: "字幕が逆さに流れていた",
-    apply: (v) => {
-      v.captions = CAPTIONS.map(c => [...c].reverse().join(""));
-      v.closing = [...CLOSING].reverse().join("");
-    },
-  },
-  {
-    id: "button",
-    label: "退出ボタンが「脱出」になっていた",
-    apply: (v) => { v.leaveLabel = "脱出"; },
-  },
-  {
-    id: "name",
-    label: "渡辺さんの名前が「渡部」になっていた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "watanabe" ? { ...p, name: "渡部" } : p); },
-  },
-  {
-    id: "selfname",
-    label: "自分の名前が「私」になっていた",
-    apply: (v) => { v.selfName = "私"; },
-  },
-  {
-    id: "clock",
-    label: "時計が「10:66」を指していた",
-    apply: (v) => { v.clock = "10:66"; },
-  },
-  {
-    id: "count",
-    label: "参加者数の表示が「7」になっていた",
-    apply: (v) => { v.count = 7; },
-  },
-  // ---- 視覚系 ----
-  {
-    id: "extra",
-    label: "知らない参加者が1人増えていた",
-    apply: (v) => {
-      v.participants = [...v.participants];
-      v.participants.splice(4, 0, { id: "unknown", name: "user_039", muted: true, cameraOff: true });
-      v.count = 7;
-    },
-  },
-  {
-    id: "flip",
-    label: "鈴木さんの映像が上下反転していた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "suzuki" ? { ...p, flipped: true } : p); },
-  },
-  {
-    id: "blink",
-    label: "全員のまばたきが同期していた",
-    apply: (v) => { v.syncBlink = true; },
-  },
-  {
-    id: "mute",
-    label: "渡辺さんのミュートが外れていた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "watanabe" ? { ...p, muted: false } : p); },
-  },
-  {
-    id: "shadow",
-    label: "高橋さんの背景に人影があった",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "takahashi" ? { ...p, shadow: true } : p); },
-  },
-  {
-    id: "rec",
-    label: "レコーディング中になっていた",
-    apply: (v) => { v.recording = true; },
-  },
-  {
-    id: "face",
-    label: "田中さんの顔色がおかしかった",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "tanaka" ? { ...p, skin: "#9fbf8e" } : p); },
-  },
-  {
-    id: "eyecolor",
-    label: "渡辺さんの目が、赤かった",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "watanabe" ? { ...p, eyeColor: "#c01818" } : p); },
-  },
-  {
-    id: "myroom",
-    label: "渡辺さんが、あなたの部屋にいた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "watanabe" ? { ...p, room: SELF.room } : p); },
-  },
-  // ---- 不気味強化系（静的） ----
-  {
-    id: "noblink",
-    label: "佐藤さんが、一度もまばたきをしていなかった",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "sato" ? { ...p, frozenEyes: true } : p); },
-  },
-  // ---- 不気味強化系（時間経過で発生） ----
-  {
-    id: "selftalk",
-    label: "ミュート中なのに、自分の口が動いていた",
-    apply: (v) => { v.selfTalk = true; },
-  },
-  {
-    id: "joiner",
-    label: "会議の途中で、知らない参加者が入ってきた",
-    apply: (v) => { v.lateJoiner = true; },
-  },
-  {
-    id: "silence",
-    label: "途中から、全員が動きを止めてこちらを見ていた",
-    apply: (v) => { v.silenceAt = 0.55; },
-  },
-  {
-    id: "timerup",
-    label: "残り時間が、途中から増えていった",
-    apply: (v) => { v.timerReverse = true; },
-  },
-  {
-    id: "turnaway",
-    label: "途中から、佐藤さんが後ろを向いていた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "sato" ? { ...p, turnAwayAt: 0.5 } : p); },
-  },
-  // ---- じわじわ系（時間経過で進行） ----
-  {
-    id: "approach",
-    label: "高橋さんの背景の人影が、だんだん近づいてきていた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "takahashi" ? { ...p, shadow: true, approach: true } : p); },
-  },
-  {
-    id: "grow",
-    label: "佐藤さんの顔が、だんだん大きくなっていた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "sato" ? { ...p, grow: true } : p); },
-  },
-  {
-    id: "redden",
-    label: "鈴木さんの画面が、だんだん赤く染まっていた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "suzuki" ? { ...p, redden: true } : p); },
-  },
-  {
-    id: "thirdeye",
-    label: "田中さんの額に、もう一つ目が開いていた",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "tanaka" ? { ...p, thirdEye: true } : p); },
-  },
-  {
-    id: "fade",
-    label: "あなたの姿が、だんだん薄くなっていった",
-    apply: (v) => { v.selfFade = true; },
-  },
-  {
-    id: "neck",
-    label: "高橋さんの首が、だんだん伸びていった",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "takahashi" ? { ...p, neckStretch: true } : p); },
-  },
-  {
-    id: "wither",
-    label: "佐藤さんの後ろの植物が、だんだん枯れていった",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "sato" ? { ...p, wither: true } : p); },
-  },
-  {
-    id: "dusk",
-    label: "鈴木さんの窓の外が、どんどん暗くなっていった",
-    apply: (v) => { v.participants = v.participants.map(p => p.id === "suzuki" ? { ...p, dusk: true } : p); },
-  },
-];
-
-// localStorage上の異変IDリストを読み書きする共通ヘルパ。
-// 読み込み時に定義から消えたID・配列以外の不正値を除外する。
-function loadAnomalyIdList(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return [];
-    const arr = JSON.parse(raw);
-    if (!Array.isArray(arr)) return [];
-    const valid = new Set(ANOMALIES.map(a => a.id));
-    return arr.filter(id => valid.has(id));
-  } catch {
-    return [];
-  }
-}
-
-function saveAnomalyIdList(key, ids) {
-  try {
-    localStorage.setItem(key, JSON.stringify(ids));
-  } catch {
-    /* localStorage非対応・プライベートモード等は黙って無視 */
-  }
-}
-
-// 見破り済み(正しく退出できた)異変。全種類を見破るまで被らせず、揃ったらリセット。
-const loadUsedAnomalies = () => loadAnomalyIdList(USED_STORAGE_KEY);
-const saveUsedAnomalies = (used) => saveAnomalyIdList(USED_STORAGE_KEY, used);
-
-// 図鑑(永続)。リセットされる USED と独立。全種類揃ったら「全制覇」トロフィーを表示する。
-const loadDiscovered = () => loadAnomalyIdList(DISCOVERED_STORAGE_KEY);
-const saveDiscovered = (discovered) => saveAnomalyIdList(DISCOVERED_STORAGE_KEY, discovered);
-
-// クリア済みフラグの読み書き(localStorage非対応・プライベートモード等は黙って無視)。
-function loadCleared() {
-  try {
-    return localStorage.getItem(CLEARED_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-function saveCleared() {
-  try {
-    localStorage.setItem(CLEARED_STORAGE_KEY, "1");
-  } catch {
-    /* 黙って無視 */
-  }
-}
-
-// エンドレスモードの自己ベスト(連続正解数)の読み書き。不正値・非対応環境は0扱い。
-function loadEndlessBest() {
-  try {
-    const n = parseInt(localStorage.getItem(ENDLESS_BEST_KEY) || "0", 10);
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  } catch {
-    return 0;
-  }
-}
-function saveEndlessBest(n) {
-  try {
-    localStorage.setItem(ENDLESS_BEST_KEY, String(n));
-  } catch {
-    /* 黙って無視 */
-  }
-}
-
-// 異変IDを永続リスト(+対応するReact state)に重複なく追記する。
-function recordAnomalyId(id, load, save, setState) {
-  const list = load();
-  if (!list.includes(id)) {
-    const next = [...list, id];
-    save(next);
-    setState(next);
-  }
-}
-
-// 未見破りの異変から1つ選ぶ(出現させるだけ。記録は正しく退出できたときに行う)。
-// 全種類見破り済みならリセットして全異変から選ぶ。
-// 戻り値: { anomalyId, recorded } — recordedはリセット反映後の見破り済みリスト。
-function pickAnomaly(recorded) {
-  let pool = ANOMALIES.filter(a => !recorded.includes(a.id));
-  let nextRecorded = recorded;
-  if (pool.length === 0) {
-    pool = ANOMALIES;
-    nextRecorded = [];
-  }
-  const id = pool[Math.floor(Math.random() * pool.length)].id;
-  return { anomalyId: id, recorded: nextRecorded };
-}
-
-function buildView(anomalyId) {
-  const v = {
-    participants: BASE_PARTICIPANTS.map(p => ({ ...p })),
-    selfName: "あなた",
-    recording: false,
-    clock: "10:0" + (3 + Math.floor(Math.random() * 6)),
-    syncBlink: false,
-    count: 6,
-    title: "日次定例",
-    speaker: "田中",
-    captions: CAPTIONS,
-    closing: CLOSING,
-    leaveLabel: "退出",
-    selfTalk: false,
-    selfFade: false,
-    lateJoiner: false,
-    silenceAt: null,
-    timerReverse: false,
-  };
-  if (anomalyId) {
-    const a = ANOMALIES.find(a => a.id === anomalyId);
-    if (a) a.apply(v);
-  }
-  return v;
-}
-
-function MicIcon({ muted }) {
-  return (
-    <svg viewBox="0 0 16 16" width="12" height="12" style={{ flexShrink: 0 }}>
-      <rect x="6" y="2" width="4" height="7" rx="2" fill={muted ? "#d65a5a" : "#9adb9a"} />
-      <path d="M 4 8 a 4 4 0 0 0 8 0 M 8 12 l 0 2" stroke={muted ? "#d65a5a" : "#9adb9a"} strokeWidth="1.2" fill="none" />
-      {muted && <line x1="3" y1="2" x2="13" y2="13" stroke="#d65a5a" strokeWidth="1.6" />}
-    </svg>
-  );
-}
-
-function SpeakerIcon({ on }) {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-      <path d="M 3 6 L 6 6 L 9 3 L 9 13 L 6 10 L 3 10 Z" fill="currentColor" />
-      {on ? (
-        <path d="M 11 5 a 4 4 0 0 1 0 6 M 12.5 3.5 a 6.5 6.5 0 0 1 0 9" stroke="currentColor" strokeWidth="1.2" fill="none" />
-      ) : (
-        <path d="M 11 5.5 L 14 10.5 M 14 5.5 L 11 10.5" stroke="currentColor" strokeWidth="1.4" fill="none" />
-      )}
-    </svg>
-  );
-}
-
-function TrophyIcon({ size = 22 }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d="M6 3h12v3a6 6 0 0 1-12 0V3z" fill="#ffd35a" stroke="#caa12e" strokeWidth="0.8" />
-      <path d="M6 4H3v2a3 3 0 0 0 3 3M18 4h3v2a3 3 0 0 1-3 3" fill="none" stroke="#caa12e" strokeWidth="1.4" />
-      <path d="M9 11h6l-.5 4h-5L9 11z" fill="#ffd35a" />
-      <rect x="9.5" y="15" width="5" height="2" rx="0.6" fill="#caa12e" />
-      <rect x="7.5" y="17" width="9" height="2.4" rx="1" fill="#e0b94a" />
-    </svg>
-  );
-}
-
-function XIcon({ size = 14 }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644z" />
-    </svg>
-  );
-}
-
-// Xシェアボタン。ブログ本文(_includes/share_bar.html)と同じ公式ウィジェット方式:
-// twitter.com/share へのアンカーを widgets.js(index.htmlで読み込み)が公式ボタンに変換する。
-// 素のintentリンクやnavigator.shareで自前実装するとXアプリのWebView横取りバグを踏むため、
-// 実機で動作実績のあるこの方式に揃えている。
-// widgets.jsが読み込めない環境では、同じパラメータを持つ素のリンクとしてそのまま動く。
-const SHARE_URL = "https://blog.taross-f.dev/apps/teirei-kaigi/";
-const SHARE_HASHTAG = "定例会議";
-
-// 公式ウィジェットはiframeになるためonClickでは計測できない。
-// widgets.jsのtweetイベントに一度だけバインドし、data-share-fromで画面を特定する。
-let tweetTrackingBound = false;
-function bindTweetTracking(t) {
-  if (tweetTrackingBound || !t || !t.events) return;
-  tweetTrackingBound = true;
-  t.events.bind("tweet", (e) => {
-    const wrap = e && e.target && e.target.closest ? e.target.closest("[data-share-from]") : null;
-    track("share_click", { from: (wrap && wrap.getAttribute("data-share-from")) || "unknown", method: "widget" });
-  });
-}
-
-function ShareButton({ text, from, style }) {
-  const overlayRef = useRef(null);
-  // widgets.js はアンカーのクエリパラメータからも設定を読むので、
-  // フォールバック(未変換のリンク)でも同じ内容でポスト画面が開く。
-  const href = "https://twitter.com/share?ref_src=twsrc%5Etfw"
-    + "&text=" + encodeURIComponent(text)
-    + "&url=" + encodeURIComponent(SHARE_URL)
-    + "&hashtags=" + encodeURIComponent(SHARE_HASHTAG);
-  useEffect(() => {
-    const t = window.twttr;
-    if (!t || typeof t.ready !== "function") return;
-    t.ready((tw) => {
-      bindTweetTracking(tw);
-      const overlay = overlayRef.current;
-      if (!overlay) return;
-      // 公式ボタン(iframe)は見た目を変えられないため、透明にしてボタン全面に
-      // 引き伸ばして重ねる。見えるのは自前デザイン、クリックが届くのは公式ボタン。
-      const fit = () => {
-        const iframe = overlay.querySelector("iframe");
-        if (!iframe) return;
-        const or = overlay.getBoundingClientRect();
-        const w = iframe.offsetWidth || 1;
-        const h = iframe.offsetHeight || 1;
-        iframe.style.transform = `scale(${or.width / w}, ${or.height / h})`;
-        iframe.style.transformOrigin = "center";
-      };
-      // Reactが後からマウントしたアンカーを公式ボタンに変換させる。
-      // widgets.load は変換完了で解決するPromiseを返す(古い実装向けにタイマーでも保険)。
-      const p = tw.widgets.load(overlay);
-      if (p && typeof p.then === "function") p.then(fit);
-      setTimeout(fit, 1500);
-    });
-  }, []);
-  return (
-    <div className="tk-btn" style={{
-      position: "relative", overflow: "hidden",
-      background: "#000", color: "#fff", border: "1px solid #333",
-      display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 24px",
-      ...style,
-    }}>
-      <XIcon size={14} /> シェア
-      <div ref={overlayRef} data-share-from={from}
-        style={{ position: "absolute", inset: 0, opacity: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <a href={href} className="twitter-share-button" target="_blank" rel="noopener noreferrer"
-          data-text={text} data-url={SHARE_URL} data-hashtags={SHARE_HASHTAG} data-lang="ja" data-size="large"
-          onClick={() => track("share_click", { from, method: "plain_link" })}
-          style={{ position: "absolute", inset: 0 }}
-          aria-label="Xでシェアする">
-          ポストする
-        </a>
-      </div>
-    </div>
-  );
-}
-
-function StarIcon({ size = 16, filled }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.4l-5.8 3.0 1.1-6.47-4.7-4.58 6.5-.95z"
-        fill={filled ? "#ffd35a" : "none"} stroke={filled ? "#caa12e" : "#4a4f58"} strokeWidth="1.2" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function Tile({ p, width, height, talking, syncBlink, idx, selfName, progress, silenced }) {
-  const name = p.isSelf ? selfName : p.name;
-  // じわじわ系: 序盤は気づけないよう二乗カーブで進行させる
-  const growScale = p.grow ? 1 + 1.6 * progress * progress : 1;
-  // fade 異変: 人物だけが薄れて、後ろの部屋が透けていく
-  const personOpacity = p.fade ? 1 - 0.85 * progress * progress : 1;
-  const redOpacity = p.redden ? 0.65 * Math.pow(progress, 1.5) : 0;
-  const frozen = !!p.frozenEyes || silenced;
-  // 枠線(2px×2)を除いた映像部分の縦横比で、部屋と人物の写る範囲を決める
-  const viewBox = sceneViewBox((width - 4) / (height - 4));
-  return (
-    <div style={{
-      position: "relative", borderRadius: 8, overflow: "hidden", boxSizing: "border-box", flexShrink: 0,
-      width, height,
-      border: talking ? "2px solid #5ad65a" : "2px solid #2c2f35", background: "#111",
-    }}>
-      {/* 映像(部屋+人物)。flip 異変は映像ごと上下反転させる(名前ラベルはそのまま) */}
-      <div style={{ position: "absolute", inset: 0, transform: p.flipped ? "rotate(180deg)" : "none" }}>
-        <RoomBackground p={p} viewBox={viewBox} progress={progress} />
-        <div style={{
-          position: "absolute", inset: 0,
-          transform: `scale(${growScale})`,
-          transformOrigin: "50% 47%", // 顔の中心
-          opacity: personOpacity,
-          transition: "transform 1.1s linear, opacity 1.1s linear",
-        }}>
-          <Avatar p={p} viewBox={viewBox} talking={talking} syncBlink={syncBlink} idx={idx}
-            frozen={frozen} still={silenced} progress={progress} />
-        </div>
-      </div>
-      {p.redden && (
-        <div style={{
-          position: "absolute", inset: 0, pointerEvents: "none",
-          background: "#7a0008", opacity: redOpacity, mixBlendMode: "multiply",
-          transition: "opacity 1.1s linear",
-        }} />
-      )}
-      <div style={{
-        position: "absolute", left: 6, bottom: 6, display: "flex", alignItems: "center", gap: 4,
-        background: "rgba(0,0,0,0.62)", borderRadius: 4, padding: "2px 6px", fontSize: 11, color: "#e8e8ea",
-      }}>
-        <MicIcon muted={p.muted} />
-        <span>{name}</span>
-      </div>
-    </div>
-  );
-}
-
-// ギャラリービュー。Zoom 同様、タイルの縦横比(MIN_ASPECT..MAX_ASPECT)を保ったまま
-// いちばん大きく並べられる列数を選ぶ。CSS grid の 1fr 行で埋めると、横長の画面では
-// タイルが縦に細長く伸びて顔が極端に拡大されてしまうため、実寸を測って決める。
-const TILE_GAP = 10;
-function galleryLayout(W, H, n) {
-  let best = null;
-  for (let cols = 1; cols <= n; cols++) {
-    const rows = Math.ceil(n / cols);
-    const cw = (W - TILE_GAP * (cols - 1)) / cols;
-    const ch = (H - TILE_GAP * (rows - 1)) / rows;
-    if (cw <= 0 || ch <= 0) continue;
-    const aspect = Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, cw / ch));
-    const w = Math.min(cw, ch * aspect);
-    if (!best || w * (w / aspect) > best.w * best.h) best = { w, h: w / aspect };
-  }
-  return best && { width: Math.floor(best.w), height: Math.floor(best.h) };
-}
-
-function Gallery({ count, children }) {
-  const ref = useRef(null);
-  const [box, setBox] = useState(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const size = box && galleryLayout(box.w, box.h, count);
-  return (
-    <div ref={ref} style={{
-      flex: 1, minHeight: 0, overflow: "hidden", margin: 12,
-      display: "flex", flexWrap: "wrap", justifyContent: "center", alignContent: "center", gap: TILE_GAP,
-    }}>
-      {size && children(size)}
-    </div>
-  );
-}
-
-// ---------- Main ----------
 export default function TeireiKaigi() {
-  const [phase, setPhase] = useState("title"); // title | meeting | transition | clear | anomalies
+  const [phase, setPhase] = useState("title"); // title | connecting | meeting | transition | clear | endlessover | anomalies
   const [dayIdx, setDayIdx] = useState(0);
   const [view, setView] = useState(null);
   const [anomalyId, setAnomalyId] = useState(null);
@@ -581,15 +49,19 @@ export default function TeireiKaigi() {
   const [captionIdx, setCaptionIdx] = useState(0);
   const [transition, setTransition] = useState(null);
   const [soundOn, setSoundOn] = useState(loadSoundEnabled);
+  const [session, setSession] = useState(0);       // 会議ごとに変わる番号。映像の動きを仕切り直すのに使う
+  const [connectFailed, setConnectFailed] = useState(false);
   const timerRef = useRef(null);
+  const joinRef = useRef(0); // 接続待ちの途中でやめたとき、後から会議が始まらないようにする
   const stateRef = useRef({});
   stateRef.current = { anomalyId, dayIdx, usedAnomalies, mode, streak };
 
   const totalAnomalies = ANOMALIES.length;
   // discovered は loadAnomalyIdList で検証・重複排除済みなので件数はそのまま長さでよい。
-  const discoveredSet = new Set(discovered); // 図鑑リストの一覧表示で使う
   const discoveredCount = discovered.length;
   const allDiscovered = discoveredCount >= totalAnomalies;
+
+  useEffect(() => { studio.load().catch(() => {}); }, []); // 失敗したら、参加するときに読み直す
 
   const startMeeting = useCallback((day) => {
     let nextAnomaly = null;
@@ -608,17 +80,30 @@ export default function TeireiKaigi() {
     setDayIdx(day);
     setTimeLeft(MEETING_SECONDS);
     setCaptionIdx(0);
+    setSession(n => n + 1);
     setPhase("meeting");
     playStart();
   }, []);
+
+  // 映像の素材がそろうまで待ってから、月曜の会議を始める。
+  const join = useCallback(() => {
+    const ticket = ++joinRef.current;
+    setConnectFailed(false);
+    if (studio.isReady()) return startMeeting(0);
+    setPhase("connecting");
+    studio.load().then(
+      () => { if (joinRef.current === ticket) startMeeting(0); },
+      () => { if (joinRef.current === ticket) setConnectFailed(true); },
+    );
+  }, [startMeeting]);
 
   // タイトル/クリア画面からの参加: ユーザー操作中にAudioContextを起こす。
   const joinFromTitle = useCallback(() => {
     ensureAudio();
     setMode("campaign");
     track("game_start");
-    startMeeting(0);
-  }, [startMeeting]);
+    join();
+  }, [join]);
 
   // エンドレスモード開始(クリア済みのみ解放)。クリア概念なしで連続正解数を競う。
   const startEndless = useCallback(() => {
@@ -626,8 +111,8 @@ export default function TeireiKaigi() {
     setMode("endless");
     setStreak(0);
     track("endless_start");
-    startMeeting(0);
-  }, [startMeeting]);
+    join();
+  }, [join]);
 
   const toggleSound = useCallback(() => {
     ensureAudio();
@@ -636,6 +121,19 @@ export default function TeireiKaigi() {
     setSoundOn(next);
     track("sound_toggle", { state: next ? "on" : "off" });
     if (next) playClick();
+  }, []);
+
+  const backToTitle = useCallback((from) => {
+    playClick();
+    track("back_to_title", { from });
+    joinRef.current++;
+    setPhase("title");
+  }, []);
+
+  const openZukan = useCallback(() => {
+    playClick();
+    track("view_anomalies");
+    setPhase("anomalies");
   }, []);
 
   // 1日の判定結果を計測。fail/success 共通の day_index・anomaly_id を補い、meta で固有値を渡す。
@@ -658,6 +156,7 @@ export default function TeireiKaigi() {
       track("endless_end", { streak: s, best: isNewBest ? s : endlessBest });
       setTransition({
         kind: "endless_over",
+        reason: kind,
         title: kind === "stayed" ? "異変のある会議に、最後まで残ってしまった" : "異変のない会議から、退出してしまった",
         streak: s,
         isNewBest,
@@ -668,6 +167,7 @@ export default function TeireiKaigi() {
     // 通常モード: 見破り済みは永続化したまま月曜へ(見逃した異変は再挑戦できる)
     setTransition({
       kind: "fail",
+      reason: kind,
       title: kind === "stayed" ? "異変のある会議に、最後まで残ってしまった" : "接続が切断されました",
       sub: "月曜日に戻ります",
     });
@@ -703,7 +203,7 @@ export default function TeireiKaigi() {
       setTransition({
         kind: "advance",
         title: byLeaving ? "ミーティングを退出しました" : "会議が終了しました",
-        sub: `連続正解 ${nextStreak}`,
+        streak: nextStreak,
       });
       setPhase("transition");
       setTimeout(() => startMeeting(d + 1), 1800);
@@ -769,6 +269,13 @@ export default function TeireiKaigi() {
 
   const LATE_JOINER = { id: "late_joiner", name: "user_039", muted: true, cameraOff: true };
 
+  useEffect(() => {
+    const dark = DARK_PHASES.has(phase) || (phase === "transition" && transition.kind === "fail");
+    const color = dark ? THEME.dark : THEME.light;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+    document.body.style.background = color;
+  }, [phase, transition]);
+
   const tiles = view
     ? [
         ...view.participants.slice(0, 3),
@@ -803,282 +310,40 @@ export default function TeireiKaigi() {
     if (timeLeft > 0 && timeLeft <= 3) playTick();
   }, [phase, timeLeft]);
 
+  const sound = { on: soundOn, onToggle: toggleSound };
+  const talks = (p) => !silenced && (p.host === true || (view.selfTalk && p.isSelf && progress > 0.4));
+
+  if (phase === "connecting") {
+    return <Connecting failed={connectFailed} onRetry={join} onBack={() => backToTitle("connecting")} />;
+  }
+  if (phase === "meeting" && view) {
+    return (
+      <Meeting view={view} day={DAYS[dayIdx % DAYS.length]} streak={mode === "endless" ? streak : null}
+        feeds={tiles.map((p) => ({
+          id: `${session}:${p.id}`, p, progress, silenced, syncBlink: view.syncBlink, active: talks(p),
+          name: p.isSelf ? view.selfName : p.name,
+        }))}
+        caption={currentCaption} count={displayCount} seconds={displayTime}
+        urgent={timeLeft <= 10 && !view.timerReverse} sound={sound} onLeave={onLeave} />
+    );
+  }
+  if (phase === "transition" && transition) {
+    return transition.kind === "fail"
+      ? <Disconnected result={transition} undone={dayIdx} />
+      : <Interlude result={transition} dayIdx={dayIdx} />;
+  }
+  if (phase === "clear") {
+    return <Clear spotted={runSpotted} discovered={discoveredCount} total={totalAnomalies} onTitle={() => backToTitle("clear")} />;
+  }
+  if (phase === "endlessover" && transition) {
+    return <Disconnected result={transition} best={endlessBest} spotted={runSpotted}
+      onRetry={startEndless} onTitle={() => backToTitle("endless")} />;
+  }
+  if (phase === "anomalies") {
+    return <Zukan discovered={discovered} onBack={() => backToTitle("anomalies")} />;
+  }
   return (
-    <div className="tk-root" style={{
-      background: "#141619", color: "#e6e6e8",
-      fontFamily: "'Hiragino Sans','Noto Sans JP',system-ui,sans-serif",
-      display: "flex", flexDirection: "column",
-    }}>
-      <style>{`
-        /* dvh で実際の表示領域に合わせ、画面外スクロールを防ぐ(モバイルのアドレスバー対策) */
-        .tk-root { height: 100vh; height: 100dvh; overflow: hidden; }
-        @keyframes tk-blink { 0%, 92% { transform: scaleY(1); } 94%, 97% { transform: scaleY(0.08); } 100% { transform: scaleY(1); } }
-        @keyframes tk-talk { from { transform: scaleY(0.45); } to { transform: scaleY(1.3); } }
-        @keyframes tk-sway { 0%, 100% { transform: rotate(-0.9deg); } 50% { transform: rotate(1.1deg) translateX(0.4px); } }
-        @keyframes tk-fadein { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes tk-recblink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
-        @keyframes tk-trophyglow { 0%,100% { box-shadow: 0 0 12px rgba(255,211,90,0.18); } 50% { box-shadow: 0 0 22px rgba(255,211,90,0.4); } }
-        @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01s !important; } .tk-sway { animation: none !important; } }
-        .tk-btn { border: none; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
-        .tk-btn:focus-visible { outline: 2px solid #7ab8ff; outline-offset: 2px; }
-      `}</style>
-
-      {phase === "title" && (
-        // クリア済みだと図鑑・エンドレスのボタンが増えて画面高を超えるため、タイトルだけ縦スクロール可にする。
-        // safe center: 収まるときは中央寄せ、はみ出すときは上詰め(上端が切れずにスクロールで下まで届く)。
-        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", padding: 24, textAlign: "center", animation: "tk-fadein 0.6s" }}>
-          <div style={{ fontSize: 13, letterSpacing: "0.4em", color: "#8a8f99", marginBottom: 12 }}>DAILY MEETING</div>
-          <h1 style={{ fontSize: 44, fontWeight: 800, margin: "0 0 16px", letterSpacing: "0.12em" }}>定例会議</h1>
-          {allDiscovered && (
-            <div style={{
-              display: "flex", alignItems: "center", gap: 8, marginBottom: 16,
-              background: "linear-gradient(180deg,#2a2410,#1c1a12)", border: "1px solid #6b561e",
-              borderRadius: 999, padding: "6px 16px", color: "#ffd35a", fontWeight: 700, fontSize: 13,
-              boxShadow: "0 0 18px rgba(255,211,90,0.25)", animation: "tk-trophyglow 2.4s ease-in-out infinite",
-            }}>
-              <TrophyIcon size={20} /> 全異変 制覇
-            </div>
-          )}
-          <div style={{ maxWidth: 420, fontSize: 14, lineHeight: 2, color: "#b8bcc4", textAlign: "left" }}>
-            <p style={{ margin: "0 0 8px" }}>毎日の定例会議。だが、何かがおかしい日がある。</p>
-            <p style={{ margin: "0 0 8px" }}>異変を感じたら、すぐに <b style={{ color: "#ff8a8a" }}>退出</b>。<br />異変がなければ、<b style={{ color: "#fff" }}>最後まで残る</b>。</p>
-            <p style={{ margin: 0 }}>月曜から金曜まで判断を間違えなければクリア。<br />異変のある会議に残り続けてはいけない。</p>
-          </div>
-          <button className="tk-btn" onClick={joinFromTitle}
-            style={{ marginTop: 36, background: "#3a6df0", color: "#fff", padding: "14px 48px", fontSize: 15 }}>
-            会議に参加
-          </button>
-          {/* 異変図鑑は金曜まで完走(クリア)した人にだけ解放する */}
-          {cleared && (
-            <button className="tk-btn" onClick={() => { playClick(); track("view_anomalies"); setPhase("anomalies"); }}
-              style={{ marginTop: 16, background: "#23262c", color: "#e6e6e8", display: "flex", alignItems: "center", gap: 7, padding: "10px 24px" }}>
-              <StarIcon size={15} filled={allDiscovered} /> 異変図鑑
-              <span style={{ color: "#8a8f99", fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{discoveredCount} / {totalAnomalies}</span>
-            </button>
-          )}
-          {/* エンドレスモードも図鑑同様、金曜まで完走(クリア)した人にだけ解放する */}
-          {cleared && (
-            <button className="tk-btn" onClick={startEndless}
-              style={{ marginTop: 12, background: "linear-gradient(180deg,#2a2410,#1c1a12)", color: "#ffd35a", border: "1px solid #6b561e", display: "flex", alignItems: "center", gap: 7, padding: "10px 24px" }}>
-              <span style={{ fontSize: 17, fontWeight: 800, lineHeight: 1 }}>∞</span> エンドレスモード
-              {endlessBest > 0 && (
-                <span style={{ color: "#caa66a", fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>最高 {endlessBest}</span>
-              )}
-            </button>
-          )}
-          <ShareButton from="title"
-            text="ビデオ会議異変探しゲーム「定例会議」 — 異変を感じたら、すぐに退出。異変がなければ、最後まで残る。"
-            style={{ marginTop: 12 }} />
-          <button className="tk-btn" onClick={toggleSound} aria-pressed={soundOn}
-            aria-label={soundOn ? "サウンドをオフにする" : "サウンドをオンにする"}
-            style={{ marginTop: 12, background: "transparent", color: "#8a8f99", display: "flex", alignItems: "center", gap: 6, fontWeight: 500 }}>
-            <SpeakerIcon on={soundOn} /> サウンド {soundOn ? "ON" : "OFF"}
-          </button>
-          <a href="https://x.com/taross__f" target="_blank" rel="noopener noreferrer"
-            style={{ marginTop: 40, fontSize: 12, color: "#5f6570", textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
-            <XIcon size={14} />
-            @taross__f
-          </a>
-          {/* Special Thanks: 着想元へのさりげない謝辞(8番出口/8番乗り場のアフィリエイト) */}
-          <div style={{ marginTop: 24, fontSize: 11, color: "#4a4f58", lineHeight: 1.9, textAlign: "center" }}>
-            <div style={{ letterSpacing: "0.25em", marginBottom: 2 }}>SPECIAL THANKS</div>
-            <div>
-              <a href="https://amzn.to/4vZoqfq" target="_blank" rel="noopener noreferrer sponsored"
-                onClick={() => track("affiliate_click", { product: "exit8" })}
-                style={{ color: "#6b7280", textDecoration: "none", borderBottom: "1px dotted #3a3f47" }}>
-                8番出口
-              </a>
-              {" ・ "}
-              <a href="https://amzn.to/4vZoqfq" target="_blank" rel="noopener noreferrer sponsored"
-                onClick={() => track("affiliate_click", { product: "platform8" })}
-                style={{ color: "#6b7280", textDecoration: "none", borderBottom: "1px dotted #3a3f47" }}>
-                8番乗り場
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {phase === "meeting" && view && (
-        <>
-          {/* header */}
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderBottom: "1px solid #23262c", fontSize: 12, color: "#aab0ba" }}>
-            <span style={{ fontWeight: 700, color: "#e6e6e8" }}>{view.title}（{DAYS[dayIdx % DAYS.length]}）</span>
-            <span>{view.clock}</span>
-            {mode === "endless" && (
-              <span style={{ color: "#ffd35a", display: "flex", alignItems: "center", gap: 3, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-                <span style={{ fontSize: 14 }}>∞</span>{streak}
-              </span>
-            )}
-            {view.recording && (
-              <span style={{ color: "#ff6b6b", display: "flex", alignItems: "center", gap: 4 }}>
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ff5252", animation: "tk-recblink 1.2s infinite" }} />
-                レコーディング中
-              </span>
-            )}
-            <span style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums", color: timeLeft <= 10 && !view.timerReverse ? "#ff8a8a" : "#aab0ba" }}>
-              会議終了まで 0:{String(displayTime).padStart(2, "0")}
-            </span>
-            <button className="tk-btn" onClick={toggleSound} aria-pressed={soundOn}
-              aria-label={soundOn ? "サウンドをオフにする" : "サウンドをオンにする"}
-              style={{ background: "transparent", color: "#8a8f99", padding: "4px 6px", display: "flex", alignItems: "center" }}>
-              <SpeakerIcon on={soundOn} />
-            </button>
-          </div>
-
-          {/* gallery */}
-          <Gallery count={tiles.length}>
-            {({ width, height }) => tiles.map((p, i) => (
-              <Tile key={p.id} p={p} idx={i} width={width} height={height}
-                talking={silenced ? false : (p.host === true || (view.selfTalk && p.isSelf && progress > 0.4))}
-                syncBlink={view.syncBlink} selfName={view.selfName}
-                progress={progress} silenced={silenced} />
-            ))}
-          </Gallery>
-
-          {/* caption */}
-          <div style={{ textAlign: "center", padding: "4px 16px 10px", fontSize: 13, color: "#c9cdd6", minHeight: 24 }}>
-            <span style={{ background: "rgba(0,0,0,0.5)", borderRadius: 4, padding: "3px 10px" }}>
-              {view.speaker}：「{currentCaption}」
-            </span>
-          </div>
-
-          {/* toolbar */}
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px 16px", borderTop: "1px solid #23262c", flexWrap: "wrap" }}>
-            <button className="tk-btn" style={{ background: "#23262c", color: "#8a8f99" }} disabled>ミュート</button>
-            <button className="tk-btn" style={{ background: "#23262c", color: "#8a8f99" }} disabled>ビデオ</button>
-            <button className="tk-btn" style={{ background: "#23262c", color: "#8a8f99" }} disabled>参加者 {displayCount}</button>
-            <div style={{ flex: 1 }} />
-            <button className="tk-btn" onClick={onLeave} style={{ background: "#d64545", color: "#fff", padding: "10px 28px" }}>
-              {view.leaveLabel}
-            </button>
-          </div>
-        </>
-      )}
-
-      {phase === "transition" && transition && (
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center", animation: "tk-fadein 0.4s", background: transition.kind === "fail" ? "#0c0d0f" : "#141619" }}>
-          <div style={{ fontSize: 20, fontWeight: 700, color: transition.kind === "fail" ? "#ff8a8a" : "#e6e6e8", lineHeight: 1.6 }}>{transition.title}</div>
-          <div style={{ marginTop: 10, fontSize: 14, color: "#8a8f99" }}>{transition.sub}</div>
-        </div>
-      )}
-
-      {phase === "clear" && (
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center", animation: "tk-fadein 0.8s" }}>
-          <div style={{ fontSize: 13, letterSpacing: "0.3em", color: "#8a8f99", marginBottom: 14 }}>FRIDAY 10:30</div>
-          <div style={{ fontSize: 26, fontWeight: 800, marginBottom: 10 }}>金曜日の定例が終了しました</div>
-          <div style={{ fontSize: 14, color: "#b8bcc4", lineHeight: 2 }}>今週も、何事もなく終わった。<br />良い週末を。</div>
-          <div style={{ display: "flex", gap: 12, marginTop: 32, flexWrap: "wrap", justifyContent: "center" }}>
-            <ShareButton from="clear"
-              text={`ビデオ会議異変探しゲーム「定例会議」を金曜までクリアしました。今週見破った異変は${runSpotted}件。異変図鑑 ${discoveredCount}/${totalAnomalies}`}
-              style={{ padding: "12px 32px" }} />
-            <button className="tk-btn" onClick={() => { playClick(); track("back_to_title", { from: "clear" }); setPhase("title"); }}
-              style={{ background: "#23262c", color: "#e6e6e8", padding: "12px 36px" }}>
-              タイトルへ
-            </button>
-          </div>
-        </div>
-      )}
-
-      {phase === "endlessover" && transition && (
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center", animation: "tk-fadein 0.6s", background: "#0c0d0f" }}>
-          <div style={{ fontSize: 13, letterSpacing: "0.3em", color: "#8a8f99", marginBottom: 14 }}>ENDLESS — GAME OVER</div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: "#ff8a8a", lineHeight: 1.6 }}>{transition.title}</div>
-          <div style={{ marginTop: 26, fontSize: 12, color: "#8a8f99", letterSpacing: "0.3em" }}>連続正解</div>
-          <div style={{ fontSize: 56, fontWeight: 800, color: "#ffd35a", lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>{transition.streak}</div>
-          {transition.isNewBest ? (
-            <div style={{ marginTop: 8, fontSize: 13, color: "#ffd35a", fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
-              <TrophyIcon size={16} /> 自己ベスト更新！
-            </div>
-          ) : (
-            <div style={{ marginTop: 8, fontSize: 13, color: "#8a8f99", fontVariantNumeric: "tabular-nums" }}>最高記録 {endlessBest}</div>
-          )}
-          <div style={{ display: "flex", gap: 12, marginTop: 36, flexWrap: "wrap", justifyContent: "center" }}>
-            <button className="tk-btn" onClick={startEndless}
-              style={{ background: "#3a6df0", color: "#fff", padding: "12px 32px" }}>もう一度</button>
-            <ShareButton from="endless"
-              text={`ビデオ会議異変探しゲーム「定例会議」のエンドレスモードで連続正解 ${transition.streak}${transition.isNewBest ? "（自己ベスト更新！）" : `（自己ベスト ${endlessBest}）`}。見破った異変は${runSpotted}件。`}
-              style={{ padding: "12px 32px" }} />
-            <button className="tk-btn" onClick={() => { playClick(); track("back_to_title", { from: "endless" }); setPhase("title"); }}
-              style={{ background: "#23262c", color: "#e6e6e8", padding: "12px 32px" }}>タイトルへ</button>
-          </div>
-        </div>
-      )}
-
-      {phase === "anomalies" && (
-        <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", animation: "tk-fadein 0.4s" }}>
-          {/* header */}
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: "1px solid #23262c" }}>
-            <button className="tk-btn" onClick={() => { playClick(); track("back_to_title", { from: "anomalies" }); setPhase("title"); }}
-              aria-label="タイトルへ戻る"
-              style={{ background: "#23262c", color: "#e6e6e8", padding: "6px 12px" }}>
-              ← 戻る
-            </button>
-            <span style={{ fontWeight: 700, fontSize: 16, display: "flex", alignItems: "center", gap: 7 }}>
-              <StarIcon size={16} filled={allDiscovered} /> 異変図鑑
-            </span>
-            <span style={{ marginLeft: "auto", fontSize: 13, color: "#8a8f99", fontVariantNumeric: "tabular-nums" }}>
-              {discoveredCount} / {totalAnomalies}
-            </span>
-          </div>
-
-          {/* completion banner */}
-          {allDiscovered && (
-            <div style={{
-              margin: "14px 16px 0", padding: "14px 16px", borderRadius: 10, textAlign: "center",
-              background: "linear-gradient(180deg,#2a2410,#1c1a12)", border: "1px solid #6b561e", color: "#ffd35a",
-              display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
-              boxShadow: "0 0 18px rgba(255,211,90,0.2)",
-            }}>
-              <TrophyIcon size={40} />
-              <div style={{ fontWeight: 800, fontSize: 16 }}>全異変 制覇</div>
-              <div style={{ fontSize: 12, color: "#caa66a" }}>すべての異変を見破りました。お見事です。</div>
-            </div>
-          )}
-
-          {/* progress bar */}
-          <div style={{ margin: "14px 16px 0" }}>
-            <div style={{ height: 6, borderRadius: 3, background: "#23262c", overflow: "hidden" }}>
-              <div style={{
-                width: `${(discoveredCount / totalAnomalies) * 100}%`, height: "100%",
-                background: allDiscovered ? "linear-gradient(90deg,#caa12e,#ffd35a)" : "#3a6df0",
-                transition: "width 0.4s",
-              }} />
-            </div>
-          </div>
-
-          {/* list */}
-          <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 16, display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", alignContent: "start" }}>
-            {ANOMALIES.map((a, i) => {
-              const found = discoveredSet.has(a.id);
-              return (
-                <div key={a.id} style={{
-                  display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 8,
-                  background: found ? "#1d2128" : "#191b1f",
-                  border: found ? "1px solid #2c3b58" : "1px solid #23262c",
-                }}>
-                  <span style={{
-                    flexShrink: 0, width: 26, textAlign: "right", fontSize: 12,
-                    color: "#5f6570", fontVariantNumeric: "tabular-nums",
-                  }}>{String(i + 1).padStart(2, "0")}</span>
-                  <StarIcon size={16} filled={found} />
-                  <span style={{
-                    fontSize: 13, lineHeight: 1.5,
-                    color: found ? "#e6e6e8" : "#5f6570",
-                    fontStyle: found ? "normal" : "italic",
-                  }}>
-                    {found ? a.label : "？？？（未発見）"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <div style={{ textAlign: "center", padding: "8px 16px 14px", fontSize: 11, color: "#5f6570" }}>
-            異変を正しく見破る（退出する）と図鑑に記録されます。
-          </div>
-        </div>
-      )}
-    </div>
+    <Lobby cleared={cleared} complete={allDiscovered} discovered={discoveredCount} total={totalAnomalies}
+      endlessBest={endlessBest} sound={sound} onJoin={joinFromTitle} onZukan={openZukan} onEndless={startEndless} />
   );
 }
