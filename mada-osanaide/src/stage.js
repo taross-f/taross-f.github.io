@@ -3,11 +3,18 @@
    ============================================================ */
 const cv = $('#cv'), stageEl = $('#stage');
 const St = { mode: 'none', W: 168, H: 130, k: 3, t: 0, g: cv.getContext('2d', { willReadFrequently: true }), shake: 0, parts: [], pops: [], inv: 0, cover: 0, coverCol: '#0d0818', draw: {} };
+/* UIの1ドット（--u）と 文字（--t / --tb）を、画素の整数倍に決める。ここがずれると 線の太さが ばらつく */
+function units() {
+  const d = devicePixelRatio || 1, vw = innerWidth, st = document.documentElement.style, wide = game.classList.contains('wide'), roomy = wide && innerHeight >= 620, U = Math.max(1, wide ? Math.round((roomy ? 3 : 2.2) * d) : Math.floor(Math.min(vw * d / 158, 3.2 * d)));
+  /* ねらいの大きさに いちばん近い整数倍。とおすぎる画面（等倍のPCなど）だけ 半分きざみも ゆるす */
+  const pick = (px, tol) => { const k = px * d / 16, n = Math.max(1, Math.round(k)); return 16 * (Math.abs(n - k) <= k * tol ? n : Math.round(k * 2) / 2) / d; }, t = pick(roomy ? 24 : 16, .2), tb = pick(roomy ? 32 : 22, .15); game.classList.toggle('roomy', roomy);
+  st.setProperty('--u', U / d + 'px'); st.setProperty('--t', t + 'px'); st.setProperty('--tb', tb + 'px'); const n = (px, odd) => Math.round(px * d / U) | odd; st.setProperty('--na', n(46, 1)); st.setProperty('--nl', n(50, 0)); st.setProperty('--nv', n(vw < 345 ? 38 : 43, 0)); skin(U, game.dataset.area);
+}
 function fit() {
-  measure(); const w = stageEl.clientWidth || 390, h = stageEl.clientHeight || 300, d = devicePixelRatio || 1;
+  units(); measure(); const w = stageEl.clientWidth || 390, h = stageEl.clientHeight || 300, d = devicePixelRatio || 1;
   const k = Math.max(1, Math.floor(Math.min(w * d / 158, h * d / (game.classList.contains('full') ? 236 : 118)))); St.k = k;
   const W = Math.ceil(w * d / k), H = Math.ceil(h * d / k); if (W !== St.W || H !== St.H) { St.W = cv.width = W; St.H = cv.height = H; }
-  cv.style.width = W * k / d + 'px'; cv.style.height = H * k / d + 'px'; St.g.imageSmoothingEnabled = false; St.css = k / d;
+  cv.style.width = W * k / d + 'px'; cv.style.height = H * k / d + 'px'; St.g.imageSmoothingEnabled = false; St.css = k / d; game.style.setProperty('--s', St.css + 'px'); layTitle();
   if (cur?.M) { for (const k2 in cur.hs) cur.hs[k2].tile.style.transition = 'none'; relayout(cur.M); } for (const k2 in Pk) dressPocket(Pk[k2]);
 }
 const R1 = () => Math.random();
