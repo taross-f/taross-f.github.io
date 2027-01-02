@@ -12,6 +12,12 @@ function save() {
 function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return d && d.v === 1 && SCENES[d.scene] ? d : null; } catch { return null; } }
 const meta = { get() { try { return JSON.parse(localStorage.getItem('mada-meta') || '{}'); } catch { return {}; } }, set(o) { try { localStorage.setItem('mada-meta', JSON.stringify({ ...this.get(), ...o })); } catch { } } };
 
+/* ---- 計測 ----  GA4 に 3つだけ 送る（タグが ない環境では なにもしない）。入力された名前は 送らない。
+   S.sent = この冒険で もう送ったもの。つづきからでも、まき戻しても、2度は 送らない */
+const track = (name, o = {}) => { if (!TEST && typeof window.gtag === 'function') window.gtag('event', name, o); };
+function once(key, name, o) { if (S.sent.includes(key)) return; S.sent.push(key); track(name, o); }
+const reach = stage => once(stage, 'stage_reach', { stage });
+
 /* to = どこまで もどすか / last = もどった先の文 */
 async function gameOver(to = 'この ターンの はじめ', last = `${S.name}の ばん。`) {
   B.pose = 3; hideBal(); hush(.5); ctl.replaceChildren(); ctlOn(false); await sleep(350); await coverIn(700); Pochi.mood = 'worry'; if (!S.falls) await say('ポチ「……おしちゃったね。」'); await say(S.falls ? 'ポチ「だいじょうぶ。\nもどすよ。」' : `ポチ「だいじょうぶ。\n${to}まで\nもどすよ。」`);
@@ -50,7 +56,7 @@ async function title() {
   foot.remove(); slip.hidden = true; const card = mk('form', 'card px nm', o); card.innerHTML = '<p>なまえを かいてください。</p><input id="nm" maxlength="5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="なまえ"><p class="err" role="alert" hidden></p><button class="big px" type="submit">これで はじめる</button>';
   const inp = card.querySelector('input'), er = card.querySelector('.err'); inp.value = m.name || 'ユウ'; const w3 = waiter();
   card.onsubmit = e => { e.preventDefault(); const v = inp.value.trim().replace(/\s/g, ''); const bad = !v ? 'なまえが ないと はじまらない。' : /^(オシマイ|おしまい)$/.test(v) ? 'その なまえは もう つかわれている。' : /^(ポチ|ぽち)$/.test(v) ? '……それ、 ぼくの。' : Object.values(NAME).includes(v) ? 'その なまえは ほかの だれかの ものだ。' : ''; if (bad) { er.hidden = false; er.textContent = bad; Sfx.no(); return; } inp.blur(); scrollTo(0, 0); Sfx.ok(); w3.done([...v].slice(0, 5).join('')); };
-  if (matchMedia('(pointer:fine)').matches) inp.select(); const name = await w3.p; meta.set({ name }); await leaveTitle(o); S.name = name; buildPocket(); St.cover = 1; return 'prologue';
+  if (matchMedia('(pointer:fine)').matches) inp.select(); const name = await w3.p; meta.set({ name }); track('game_start'); await leaveTitle(o); S.name = name; buildPocket(); St.cover = 1; return 'prologue';
 }
 const restParts = () => { if (!A.house) { buildSceneRest(); buildMinis(); } };
 async function leaveTitle(o) { hush(.5); await coverIn(520); restParts(); o.remove(); Pochi.mirror = null; Pochi.plain = false; game.classList.remove('full'); fit(); }
