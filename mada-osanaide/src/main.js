@@ -40,20 +40,25 @@ const SCENES = {
 async function run(sc) { clock0 = performance.now(); if (sc !== 'prologue' && sc !== 'tutorial') showPocket(true); while (sc) sc = await SCENES[sc](); }
 
 /* ---- タイトル ---- */
-function clean() { safe = null; document.querySelectorAll('.over').forEach(e => e.remove()); hideBal(); unselect(); F = null; cur = null; St.parts = []; St.pops = []; St.cover = 0; St.inv = 0; B.foe = null; Mp.free = false; Pochi.mirror = null; win.classList.remove('page'); win.style.transform = ''; ctl.replaceChildren(); ctlOn(false); sheet.replaceChildren(); $('#plate').hidden = true; $('#hand')?.remove(); penSvg.replaceChildren(); setNext(false); maruQ.length = 0; }
+function clean() { safe = null; St.lift = 0; document.querySelectorAll('.over').forEach(e => e.remove()); hideBal(); unselect(); F = null; cur = null; St.parts = []; St.pops = []; St.cover = 0; St.inv = 0; B.foe = null; Mp.free = false; Pochi.mirror = null; win.classList.remove('page'); win.style.transform = ''; ctl.replaceChildren(); ctlOn(false); sheet.replaceChildren(); $('#plate').hidden = true; $('#hand')?.remove(); penSvg.replaceChildren(); setNext(false); maruQ.length = 0; }
+/* 題字を置く（画面の向きが かわっても 置きなおす）。紙とマスは 舞台の粒、字は「16ドットの整数倍」で いちばん近い大きさ */
+function layTitle() {
+  const sl = $('#title .slip'); if (!sl) return; const { css } = St, d = devicePixelRatio || 1, k = Math.round(css * d), cell = clamp(Math.min(innerWidth * .132, innerHeight * .086), 42, 66), p = Math.max(1, Math.round(cell * .86 * d / 16)), c = Math.round(16 * p / .86 / k), id = [c, k, p, d].join(); if (sl._id === id) return; const again = sl._id; sl._id = id;
+  const g = logoPic(c, k, p), b = sl.querySelector('button'), px = v => v * k / d + 'px', w = Math.floor(c * .41) * 2 - 1, f = pochiMini(w), m = Pochi.mirror = mkc(w, f.height); m.face = f; m.style.width = px(m.width); b.replaceChildren(m);
+  sl.querySelector(':scope>canvas')?.remove(); g.cv.style.width = g.cv.width / d + 'px'; sl.prepend(g.cv); sl.parentNode.style.setProperty('--lw', g.cv.width / d + 'px'); b.style.cssText = `left:${px(g.x)};top:${px(g.y)};width:${px(c)};height:${px(c)}`; penClear('title'); if (again) setTimeout(() => { if (b.isConnected && !b.disabled) penCircle(b, 'title'); }, 60);
+}
 async function title() {
-  clean(); const m = meta.get(), sv = load(); S = fresh(); St.mode = 'title'; setMode('full'); area('black'); fit(); Pochi.classic = false; Pochi.hollow = false; Pochi.fill = 1; Pochi.plain = !m.cleared; Pochi.mood = 'ok'; play('title');
-  const o = mk('div', 'over', game); o.id = 'title'; const slip = mk('div', 'slip px', o); let btn;
-  for (const col of ['まだ', '▼を', 'おさないで']) { const d = mk('div', '', slip); for (let i = 0; i < 5; i++) { const c = [...col][i] || ''; if (c === '▼') { btn = mk('button', '', d); btn.setAttribute('aria-label', '▼ はじめる'); const k = mkc(21, 15); btn.append(k); Pochi.mirror = k; } else mk('span', '', d, c); } }
-  const foot = mk('div', 'foot', o), hint = mk('div', 'hint px', foot); mk('b', 'tri', hint); hint.append('を おすと はじまる'); setTimeout(() => { if (btn.isConnected && !btn.disabled) penCircle(btn, 'title'); }, 700);
+  clean(); const m = meta.get(), sv = load(); S = fresh(); St.mode = 'title'; setMode('full'); area('black'); edge('#2a4fc4', '#4fa85e'); fit(); Pochi.classic = false; Pochi.hollow = false; Pochi.fill = 1; Pochi.plain = !m.cleared; Pochi.mood = 'ok'; play('title');
+  const o = mk('div', 'over', game); o.id = 'title'; const slip = mk('div', 'slip', o), btn = mk('button', '', slip); btn.setAttribute('aria-label', '▼ はじめる'); layTitle();
+  const foot = mk('div', 'foot', o), hint = mk('div', 'hint paper', foot); mk('b', 'tri', hint); hint.append('を おすと はじまる'); setTimeout(() => { if (btn.isConnected && !btn.disabled) penCircle(btn, 'title'); }, 700);
   const w = waiter(); btn.onclick = () => { audioOn(); w.done(); }; 
   const key = e => { if (/^(Enter| |z)$/i.test(e.key) && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') btn.click(); }; addEventListener('keydown', key); try { await w.p; } finally { removeEventListener('keydown', key); }
   Sfx.next(); btn.disabled = true; penClear('title');
   if (sv && sv.scene !== 'prologue') {
-    hint.remove(); const w2 = waiter(), c = mk('div', 'cmds', foot); for (const [t, v] of [['つづきから', 1], ['はじめから', 0]]) { const b = mk('button', 'px', c, t); b.onclick = () => { Sfx.ok(); w2.done(v); }; } c.firstChild.focus({ preventScroll: true });
-    if (await w2.p) { await leaveTitle(o); S = Object.assign(fresh(), sv); if (S.hp < 1) S.hp = maxHp(); Pochi.hollow = !!S.hollow; Pochi.plain = false; buildPocket(); if (sv.scene !== 'clear') { St.cover = 1; } return sv.scene; } c.remove();
+    hint.remove(); const w2 = waiter(), c = mk('div', 'cmds', foot); for (const [t, v] of [['つづきから', 1], ['はじめから', 0]]) { const b = mk('button', 'key' + (v ? ' red' : ''), c, t); b.onclick = () => { Sfx.ok(); w2.done(v); }; } c.firstChild.focus({ preventScroll: true }); St.lift = Math.max(0, innerHeight - c.getBoundingClientRect().top + 6 - 14 * St.css);
+    if (await w2.p) { await leaveTitle(o); St.lift = 0; S = Object.assign(fresh(), sv); if (S.hp < 1) S.hp = maxHp(); Pochi.hollow = !!S.hollow; Pochi.plain = false; buildPocket(); if (sv.scene !== 'clear') { St.cover = 1; } return sv.scene; } c.remove(); St.lift = 0;
   }
-  foot.remove(); slip.hidden = true; const card = mk('form', 'card px nm', o); card.innerHTML = '<p>なまえを かいてください。</p><input id="nm" maxlength="5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="なまえ"><p class="err" role="alert" hidden></p><button class="big px" type="submit">これで はじめる</button>';
+  foot.remove(); slip.hidden = true; const card = mk('form', 'card paper nm', o); card.innerHTML = '<p>なまえを かいてください。</p><input id="nm" maxlength="5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="なまえ"><p class="err" role="alert" hidden></p><button class="big key red" type="submit">これで はじめる</button>';
   const inp = card.querySelector('input'), er = card.querySelector('.err'); inp.value = m.name || 'ユウ'; const w3 = waiter();
   card.onsubmit = e => { e.preventDefault(); const v = inp.value.trim().replace(/\s/g, ''); const bad = !v ? 'なまえが ないと はじまらない。' : /^(オシマイ|おしまい)$/.test(v) ? 'その なまえは もう つかわれている。' : /^(ポチ|ぽち)$/.test(v) ? '……それ、 ぼくの。' : Object.values(NAME).includes(v) ? 'その なまえは ほかの だれかの ものだ。' : ''; if (bad) { er.hidden = false; er.textContent = bad; Sfx.no(); return; } inp.blur(); scrollTo(0, 0); Sfx.ok(); w3.done([...v].slice(0, 5).join('')); };
   if (matchMedia('(pointer:fine)').matches) inp.select(); const name = await w3.p; meta.set({ name }); track('game_start'); await leaveTitle(o); S.name = name; buildPocket(); St.cover = 1; return 'prologue';
@@ -64,27 +69,30 @@ async function leaveTitle(o) { hush(.5); await coverIn(520); restParts(); o.remo
 /* ---- きろく ---- */
 async function result() {
   clean(); setMode('full'); area('dawn'); St.mode = 'none'; St.cover = 0; play('end'); meta.set({ cleared: 1, found: [...foundAll()] }); if (TEST) { window.__bot('result'); return; } const o = mk('div', 'over', game); o.id = 'last'; const min = Math.max(1, Math.round(S.time / 60000));
-  const b = mk('div', 'px', o); b.id = 'book'; b.innerHTML = `<h1>まだ<b class="tri" style="color:var(--red)"></b>をおさないで</h1><p class="by"></p><div class="st"><span>${Z(min)}ふんの ものがたり</span><span><b class="tri"></b>を おした かず ${Z(S.presses)}</span></div>`; b.querySelector('.by').textContent = 'さく　' + S.name; records(b);
-  const w = waiter(), bt = mk('div', 'btns', b), q = mk('button', 'big px', bt, 'もういちど さいしょから'); q.onclick = () => { Sfx.ok(); w.done(); }; o.scrollTop = 0; await w.p; try { localStorage.removeItem(KEY); } catch { } o.remove();
+  const b = mk('div', 'paper', o), end = [...FOUND].find(q => q[0] === S.f.end); b.id = 'book'; const h = mk('h1', 'logo', b); h.setAttribute('aria-label', 'まだ▼をおさないで'); h.append(logoWide()); if (end) mk('p', 'end', b, `「${end[1]}」`); mk('p', 'by', b, 'さく　' + S.name);
+  const st = mk('div', 'st', b); for (const [v, u, t] of [[min, 'ふん', 'かかった じかん'], [S.presses, 'かい', '▼を おした'], [S.swaps, 'かい', 'いれかえた'], [S.falls, 'かい', 'ちからつきた']]) { const c = mk('div', '', st); mk('b', '', c, Z(v) + u); mk('span', '', c, t); } records(b);
+  const w = waiter(), bt = mk('div', 'btns', b), q = mk('button', 'big key red', bt, 'もういちど さいしょから'); q.onclick = () => { Sfx.ok(); w.done(); }; o.scrollTop = 0; await w.p; try { localStorage.removeItem(KEY); } catch { } o.remove();
 }
 /* 見つけたものの 一覧。まだのものは、いちど おわりまで いったら ヒントを 出す */
 function records(par) {
   const all = foundAll(), hint = meta.get().cleared;
   for (const [name, list, cls] of [['はなまる', FOUND, ''], ['よりみち', SIDE, 'side']]) {
-    const sec = mk('section', '', par); mk('h2', '', sec, tally(name, list, all)); const ul = mk('ul', cls, sec), rest = list.filter(q => !all.has(q[0])).length;
-    for (const [id, t, d, h] of list) { const ok = all.has(id); if (ok || hint) mk('small', '', mk('li', ok ? 'ok' : 'no', ul, ok ? t.replace('ユウ', S.name) : '？？？'), ok ? d : h); }
-    if (rest && !hint) mk('li', 'no', ul, `あと ${Z(rest)}こ`);
+    const sec = mk('section', '', par), h2 = mk('h2', '', sec, name), n = list.filter(q => all.has(q[0])).length, tr = mk('div', 'track', sec), ul = mk('ul', cls, sec), rest = list.length - n; mk('span', '', h2, `${Z(n)}／${Z(list.length)}`); tr.setAttribute('aria-hidden', 'true');
+    for (const [id, t, d, h] of list) { const ok = all.has(id); mk('i', '', tr).style.backgroundImage = `var(--i-${ok ? cls ? 'niju1' : 'hana1' : 'no1'})`; if (ok || hint) { const li = mk('li', ok ? 'ok' : 'no', ul); mk('b', '', li, ok ? t.replace('ユウ', S.name) : '？？？'); const c = (ok ? d : h).replace(/」(?=[ぁ-ん])/g, '」\u2060'); mk('small', c[0] === '「' ? 'br' : '', li, c); } }
+    if (rest && !hint) mk('li', 'more', ul, `あと ${Z(rest)}こ`);
   }
 }
 function openRecords() {
-  const o = mk('div', 'over', game); o.id = 'last'; o.style.zIndex = 51; const b = mk('div', 'px', o); b.id = 'book'; mk('h1', '', b, 'みつけた こと'); records(b); if (!meta.get().cleared) mk('p', 'tip', b, 'さいごまで あそぶと、\nのこりの ヒントが みられる。');
-  const x = mk('button', 'big px', mk('div', 'btns', b), 'とじる'); x.onclick = () => { Sfx.ok(); o.remove(); $('#menu .big')?.focus({ preventScroll: true }); }; o.onclick = e => { if (e.target === o) x.click(); }; x.focus({ preventScroll: true }); o.scrollTop = 0;
+  const o = mk('div', 'over', game); o.id = 'last'; o.style.zIndex = 51; const b = mk('div', 'paper', o); b.id = 'book'; mk('h1', 'tab', b, 'みつけた こと'); records(b); if (!meta.get().cleared) mk('p', 'tip', b, 'さいごまで あそぶと、\nのこりの ヒントが みられる。');
+  const x = mk('button', 'big key', mk('div', 'btns', b), 'とじる'); x.onclick = () => { Sfx.ok(); o.remove(); $('#menu .big')?.focus({ preventScroll: true }); }; o.onclick = e => { if (e.target === o) x.click(); }; x.focus({ preventScroll: true }); o.scrollTop = 0;
 }
 /* ---- メニュー ---- */
 $('#menub').onclick = () => {
-  if ($('#menu')) return; Sfx.ok(); const o = mk('div', 'over', game); o.id = 'menu'; o.style.background = 'rgba(13,8,24,.6)'; o.style.zIndex = 50; const c = mk('div', 'card px', o), close = () => o.remove(); o.onclick = e => { if (e.target === o) close(); };
-  mk('p', '', c, `${tally('はなまる', FOUND)}\n${tally('よりみち', SIDE)}`); const r = mk('button', 'big px sub', c, 'みつけた ことを みる'); r.onclick = () => { Sfx.ok(); openRecords(); }; const s = mk('button', 'big px sub', c), lab = () => s.textContent = Snd.on ? 'おと：あり' : 'おと：なし'; lab(); s.onclick = () => { setSound(!Snd.on); lab(); Sfx.ok(); };
-  const t = mk('button', 'big px sub', c, 'タイトルへ もどる'); t.onclick = () => { save(); close(); abortAll(); }; const x = mk('button', 'big px', c, 'とじる'); x.onclick = close; x.focus({ preventScroll: true });
+  if ($('#menu')) return; Sfx.ok(); const o = mk('div', 'over', game); o.id = 'menu'; o.style.zIndex = 50; const c = mk('div', 'card paper', o), close = () => o.remove(); o.onclick = e => { if (e.target === o) close(); };
+  const row = (ic, t, fn, cls = '') => { const b = mk('button', 'big key' + cls, c); if (ic) mk('i', 'i ' + ic, b); mk('span', '', b, t); b.onclick = fn; return b; }; mk('h1', '', c, 'メニュー');
+  const got = mk('div', 'got', c), all = foundAll(); for (const [n, l, k] of [['はなまる', FOUND, 'hana1'], ['よりみち', SIDE, 'niju1']]) { const d = mk('div', '', got); mk('i', '', d).style.backgroundImage = `var(--i-${k})`; mk('b', '', d, n); mk('span', '', d, `${Z(l.filter(q => all.has(q[0])).length)}／${Z(l.length)}`); }
+  row('book', 'みつけた こと', () => { Sfx.ok(); openRecords(); }); const s = row('snd1', '', () => { setSound(!Snd.on); lab(); Sfx.ok(); }), lab = () => { s.firstChild.className = 'i ' + (Snd.on ? 'snd1' : 'snd0'); s.lastChild.textContent = Snd.on ? 'おと：あり' : 'おと：なし'; }; lab();
+  row('door', 'タイトルへ', () => { save(); close(); abortAll(); }); row('', 'とじる', close, ' red').focus({ preventScroll: true });
 };
 /* ---- キーボード ---- */
 const KD = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r' };

@@ -55,20 +55,20 @@ function padOn(on) {
   if (!on) { Mp.held = null; $('.pad')?.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.remove('held'); }); ctlOn(false); return; }
   ctlOn(true);
   if (!$('.pad')) {
-    ctl.innerHTML = '<div class="pad"><div class="dp"><button class="u" aria-label="うえ"><i></i></button><button class="l" aria-label="ひだり"><i></i></button><button class="r" aria-label="みぎ"><i></i></button><button class="d" aria-label="した"><i></i></button></div><button id="act" class="px"></button></div>';
+    ctl.innerHTML = '<div class="pad"><div class="dp"><button class="u key" aria-label="うえ"><i></i></button><button class="l key" aria-label="ひだり"><i></i></button><button class="r key" aria-label="みぎ"><i></i></button><button class="d key" aria-label="した"><i></i></button></div><button id="act" class="key red"><i class="i"></i><span></span></button></div>';
     for (const k of 'ulrd') { const b = $('.dp .' + k), dn = e => { e.preventDefault(); if (b.disabled) return; Mp.held = k; b.classList.add('held'); try { b.setPointerCapture(e.pointerId); } catch { } }, up = () => { if (Mp.held === k) Mp.held = null; b.classList.remove('held'); }; b.addEventListener('pointerdown', dn); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, up); }
     $('#act').addEventListener('click', mapAct);
   }
   $('.pad').querySelectorAll('.dp button').forEach(b => b.disabled = false); updateAct();
 }
-function updateAct() { const a = $('#act'); if (!a) return; const o = facing(); a.disabled = !o || !Mp.free; a.textContent = o ? o.verb || 'はなす' : 'しらべる'; }
+function updateAct() { const a = $('#act'); if (!a) return; const o = facing(); a.disabled = !o || !Mp.free; a.firstChild.className = 'i ' + (o && !o.verb ? 'talk' : 'look'); a.lastChild.textContent = o ? o.verb || 'はなす' : 'しらべる'; }
 
 /* たおれた すがた（90度 たおすだけ） */
 const lying = () => lying.c ||= (() => { const im = SP.hd0, c = mkc(im.height, im.width), g = c.getContext('2d'); g.translate(0, im.width); g.rotate(-Math.PI / 2); g.drawImage(im, 0, 0); return c; })();
 /* ---- 描く ---- */
 St.draw.map = (g, W, H) => {
   mapUpdate(); const D = Mp.def, t = St.t; if (!D) return; const cam = Mp.cam || [Mp.px * 16 + 8, Mp.py * 16 + 4];
-  let cx = cam[0] - W / 2, cy = cam[1] - H / 2; if (D.w * 16 > W) cx = clamp(cx, 0, D.w * 16 - W); else cx = (D.w * 16 - W) / 2; if (D.h) { if (D.h * 16 > H) cy = clamp(cy, 0, D.h * 16 - H); else cy = (D.h * 16 - H) / 2; } cx = Math.round(cx); cy = Math.round(cy); Mp.cx = cx; Mp.cy = cy;
+  let cx = cam[0] - W / 2, cy = cam[1] - H / 2; if (D.w * 16 > W) cx = clamp(cx, 0, D.w * 16 - W); else cx = (D.w * 16 - W) / 2; if (D.h) { const u = D.up || 0, h = D.h * 16; cy = h + u > H ? clamp(cy, -u, h - H) : (h - u - H) / 2; } cx = Math.round(cx); cy = Math.round(cy); Mp.cx = cx; Mp.cy = cy;
   g.fillStyle = D.void || '#0d0818'; g.fillRect(0, 0, W, H); D.ground(g, cx, cy, W, H, t);
   if (Mp.mark && t - Mp.mark.t < 340) { const u = (t - Mp.mark.t) / 340, r = 3 + u * 6; g.fillStyle = '#ee3b24'; for (let i = 0; i < 16; i++) if (i % 2) { const a = i / 16 * TAU; g.fillRect(Math.round(Mp.mark.x - cx + Math.cos(a) * r), Math.round(Mp.mark.y - cy + Math.sin(a) * r * .6), 2, 1); } }
   const L = []; const add = (im, x, y, z, o) => L.push({ im, x, y, z: z ?? y, o });
@@ -103,7 +103,7 @@ function villageDef(o = {}) {
       add(A.fence, 5 * 16 + 8, 14 * 16 - 2); add(A.fence, 8 * 16 + 8, 14 * 16 - 2);
       for (const e of D.show.extra) add(SP.vill[e.k], e.x * 16 + 8 + e.dx, e.y * 16 + 14 + e.dy, e.y * 16 + 14 + e.dy, { bob: calm ? 0 : Math.floor(St.t / 420 + e.k) & 1, sh: 1 });
     },
-    over(g, cx, cy, W, H, t) { /* 遮断機 */ const x = 5.6 * 16 - cx, y = 1 * 16 + 5 - cy, op = S.f.gate || S.f.pop === 0; g.fillStyle = INK; g.fillRect(x - 3, y - 8, 7, 18); g.fillStyle = '#cdd6ec'; g.fillRect(x - 2, y - 7, 5, 16); if (!op) { g.fillStyle = INK; g.fillRect(x + 2, y - 4, 45, 6); for (let i = 0; i < 6; i++) { g.fillStyle = i & 1 ? '#fffefa' : '#ee3b24'; g.fillRect(x + 3 + i * 7, y - 3, 7, 4); } } else { g.fillStyle = INK; g.fillRect(x - 2, y - 46, 6, 40); for (let i = 0; i < 5; i++) { g.fillStyle = i & 1 ? '#fffefa' : '#ee3b24'; g.fillRect(x - 1, y - 45 + i * 7, 4, 7); } } if (!calm) { const cl = t * .006 % 420; g.fillStyle = 'rgba(43,33,64,.10)'; g.beginPath(); g.ellipse(cl - 90, 70 - cy * .4, 60, 22, 0, 0, TAU); g.fill(); } },
+    over(g, cx, cy, W, H, t) { /* 遮断機 */ const x = 90 - cx, y = 1 * 16 + 5 - cy, op = S.f.gate || S.f.pop === 0; g.fillStyle = INK; g.fillRect(x - 3, y - 8, 7, 18); g.fillStyle = '#cdd6ec'; g.fillRect(x - 2, y - 7, 5, 16); if (!op) { g.fillStyle = INK; g.fillRect(x + 2, y - 4, 45, 6); for (let i = 0; i < 6; i++) { g.fillStyle = i & 1 ? '#fffefa' : '#ee3b24'; g.fillRect(x + 3 + i * 7, y - 3, 7, 4); } } else { g.fillStyle = INK; g.fillRect(x - 2, y - 46, 6, 40); for (let i = 0; i < 5; i++) { g.fillStyle = i & 1 ? '#fffefa' : '#ee3b24'; g.fillRect(x - 1, y - 45 + i * 7, 4, 7); } } if (!calm) { const cl = t * .006 % 420; g.fillStyle = 'rgba(43,33,64,.10)'; g.beginPath(); g.ellipse(cl - 90, 70 - cy * .4, 60, 22, 0, 0, TAU); g.fill(); } },
     onStep(x, y) { if (y <= 0) return { type: 'exit' }; },
   };
   return D;
@@ -131,23 +131,34 @@ const tint2 = im => tint2.c ||= (() => { const c = mkc(im.width, im.height), g =
 
 /* ============ おしまいの城 ============ */
 const HAL = ['#########', '#...:...#', '#...:...#', '#P..:..P#', '#...:...#', '#P..:..P#', '#...:...#', '#P..:..P#', '#...:...#', '#P..:..P#', '#...:...#', '####:####'];
-const hat = (x, y) => HAL[y]?.[x] ?? '#';
+const hat = (x, y) => HAL[y]?.[x] ?? '#', HLAMP = [[1, 3], [7, 3], [1, 5], [7, 5], [1, 7], [7, 7], [1, 9], [7, 9]];
 let halCache = null;
-const hallLight = () => hallLight.c ||= (() => { const f = new Float32Array(144 * 192); for (let y = 0; y < 192; y++) for (let x = 0; x < 144; x++) { let v = -1; for (const [a, b] of [[1, 3], [7, 3], [1, 5], [7, 5], [1, 7], [7, 7], [1, 9], [7, 9]]) v = Math.max(v, 1 - Math.hypot(x - a * 16 - 8, y - b * 16 + 17) / 31); f[y * 144 + x] = v; } return f; })();
+const HUP = 32; /* つきあたりの かべを、地図の上へ のばす ぶん */
+const hallLight = () => hallLight.c ||= (() => { const f = new Float32Array(144 * (192 + HUP)); for (let y = 0; y < 192 + HUP; y++) for (let x = 0; x < 144; x++) f[y * 144 + x] = .33 - Math.hypot(Math.max(0, 15 - x, x - 128), Math.max(0, 5 - y, y - HUP - 177)) * .03; return f; })();
 function hallDark(cx, cy, W, H, t) { /* くらやみ：明かりの届かない所を網点で塗る */
   const M = hallDark; if (!M.c || M.W !== W || M.H !== H) { M.c = mkc(W, H); M.W = W; M.H = H; M.g = M.c.getContext('2d'); M.im = M.g.createImageData(W, H); M.d = new Uint32Array(M.im.data.buffer); M.at = 0; }
   if (t - M.at < 60 && M.x === cx && M.y === cy) return M.c; M.at = t; M.x = cx; M.y = cy;
   const F0 = hallLight(), d = M.d, k = pack('#0d0818'), hx = Mp.px * 16 + 8 - cx, hy = Mp.py * 16 - cy, r2 = 1 / (66 + (calm ? 0 : Math.sin(t / 240) * 2));
-  for (let y = 0, i = 0; y < H; y++) { const my = y + cy, dy = (y - hy) * 1.1, in1 = my >= 0 && my < 192; for (let x = 0; x < W; x++, i++) { const mx = x + cx, l = in1 && mx >= 0 && mx < 144 ? F0[my * 144 + mx] : -1; if (l >= .32) { d[i] = 0; continue; } const dx = x - hx, v = Math.max(l, 1 - Math.sqrt(dx * dx + dy * dy) * r2); d[i] = v < .32 && v * 2.4 + .22 < BAYER[(y & 3) * 4 + (x & 3)] ? k : 0; } }
+  for (let y = 0, i = 0; y < H; y++) { const my = y + cy, dy = (y - hy) * 1.1, in1 = my >= -HUP && my < 192; for (let x = 0; x < W; x++, i++) { const mx = x + cx, l = in1 && mx >= 0 && mx < 144 ? F0[(my + HUP) * 144 + mx] : -1; if (l >= .32) { d[i] = 0; continue; } const dx = x - hx, v = Math.max(l, 1 - Math.sqrt(dx * dx + dy * dy) * r2); d[i] = v < .32 && v * 2.4 + .22 < BAYER[(y & 3) * 4 + (x & 3)] ? k : 0; } }
   M.g.putImageData(M.im, 0, 0); return M.c;
 }
+/* つきあたりの とびら。ひらいた戸の むこうの あかい光を せおって、あいつが 立っている */
+function hallDoor(g) {
+  const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; R(INK, 34, -28, 76, 75); R('#8a7fc0', 35, -27, 74, 74); R('#6a5ca6', 37, -25, 70, 72); R('#574a92', 105, -25, 2, 72); R(INK, 39, -23, 66, 70);
+  for (const y of [-12, 4, 20, 36]) { R('#574a92', 35, y, 4, 1); R('#4a3d80', 105, y, 4, 1); } R('#a99fd8', 66, -28, 12, 5); R('#8a7fc0', 67, -24, 10, 2);
+  for (let y = -22; y < 47; y++) for (let x = 40; x < 104; x++) { const v = (y + 22) / 69 * .8 + .32 - ((x - 71.5) / 32) ** 2 * .4 + (bay(x, y) - .5) * .24; R(v > .9 ? '#ff7a52' : v > .6 ? '#ee3b24' : v > .32 ? '#b3243a' : '#701731', x, y, 1, 1); }
+  for (const [x, a, b] of [[40, '#4c3f80', '#2b2150'], [97, '#3a2f68', '#211840']]) { R(a, x, -22, 7, 69); R(b, x + 1, -18, 5, 26); R(b, x + 1, 14, 5, 27); R(INK, x < 72 ? x + 7 : x - 1, -22, 1, 69); }
+  for (let y = 47; y < 86; y++) { const u = (y - 47) / 39, h = 33 + u * 14; for (let x = Math.round(72 - h); x < 72 + h; x++) { const d = Math.abs(x - 71.5); if (d > 7.5 && (1 - u) * (1.15 - d / h * .55) > bay(x, y) + .04) R(u < .3 ? '#8c3a62' : '#6a3a6c', x, y, 1, 1); } }
+  for (let y = 38; y < 47; y++) for (let x = 48; x < 96; x++) if (1 - Math.hypot((x - 71.5) / 22, (y - 43) / 4) > bay(x, y) * .7) R('#3a1028', x, y, 1, 1);
+}
 function hallDef() {
-  halCache ||= (() => { const c = mkc(9 * 16, 12 * 16), g = c.getContext('2d'); for (let y = 0; y < 12; y++) for (let x = 0; x < 9; x++) { const k = hat(x, y), X = x * 16, Y = y * 16; if (k === '#') { g.fillStyle = y === 0 ? '#3a2f68' : '#1a1230'; g.fillRect(X, Y, 16, 16); if (y === 0) { g.fillStyle = '#574a92'; for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) g.fillRect(X + i * 8 + (j & 1) * 4 - 1, Y + j * 5 + 1, 6, 3); } continue; } g.fillStyle = (x + y) & 1 ? '#463a74' : '#3d3268'; g.fillRect(X, Y, 16, 16); g.fillStyle = '#574a8c'; g.fillRect(X, Y, 16, 1); g.fillRect(X, Y, 1, 16); g.fillStyle = '#2f2654'; g.fillRect(X, Y + 15, 16, 1); if (k === ':') { g.fillStyle = '#c92a2f'; g.fillRect(X, Y, 16, 16); g.fillStyle = '#ee3b24'; g.fillRect(X + 3, Y, 10, 16); g.fillStyle = '#ffc83a'; g.fillRect(X + 1, Y, 1, 16); g.fillRect(X + 14, Y, 1, 16); } } return c; })();
+  halCache ||= (() => { const c = mkc(9 * 16, 12 * 16 + HUP), g = c.getContext('2d'); g.translate(0, HUP); for (let y = -2; y < 12; y++) for (let x = 0; x < 9; x++) { const k = hat(x, y), X = x * 16, Y = y * 16; if (k === '#') { const w = y < 1 && x > 0 && x < 8; g.fillStyle = w ? '#3a2f68' : '#1a1230'; g.fillRect(X, Y, 16, 16); if (w) { g.fillStyle = '#574a92'; for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) g.fillRect(X + i * 8 + (j & 1) * 4 - 1, Y + j * 5 + 1, 6, 3); } continue; } g.fillStyle = (x + y) & 1 ? '#463a74' : '#3d3268'; g.fillRect(X, Y, 16, 16); g.fillStyle = '#574a8c'; g.fillRect(X, Y, 16, 1); g.fillRect(X, Y, 1, 16); g.fillStyle = '#2f2654'; g.fillRect(X, Y + 15, 16, 1); if (k === ':') { g.fillStyle = '#c92a2f'; g.fillRect(X, Y, 16, 16); g.fillStyle = '#ee3b24'; g.fillRect(X + 3, Y, 10, 16); g.fillStyle = '#ffc83a'; g.fillRect(X + 1, Y, 1, 16); g.fillRect(X + 14, Y, 1, 16); } }
+    /* ゆかは、燭台から はなれるほど 暗い色に */ const im = g.getImageData(16, HUP + 16, 112, 160), d = im.data; for (let y = 0; y < 160; y++) for (let x = 0; x < 112; x++) { if (Math.abs(x - 55.5) < 8) continue; let v = -1; for (const [a, b] of HLAMP) v = Math.max(v, 1 - Math.hypot(x + 8 - a * 16, y + 33 - b * 16) / 40); v += (bay(x, y) - .5) * .2; const m = v > .3 ? 1 : v > .06 ? .86 : .74, i = (y * 112 + x) * 4; for (let k = 0; k < 3; k++) d[i + k] *= m; } g.putImageData(im, 16, HUP + 16); hallDoor(g); return c; })();
   return {
-    id: 'hall', w: 9, h: 12, objs: [], void: '#0f0a1c', solid: (x, y) => hat(x, y) === '#' || hat(x, y) === 'P' || y > 11,
-    ground(g, cx, cy) { g.drawImage(halCache, -cx, -cy); },
+    id: 'hall', w: 9, h: 12, up: HUP - 2, objs: [], void: '#0f0a1c', solid: (x, y) => hat(x, y) === '#' || hat(x, y) === 'P' || y > 11,
+    ground(g, cx, cy) { g.drawImage(halCache, -cx, -cy - HUP); },
     things(add) { for (let y = 0; y < 12; y++) for (let x = 0; x < 9; x++) if (hat(x, y) === 'P') add(A.pillar, x * 16 + 8, y * 16 + 17); },
-    over(g, cx, cy, W, H, t) { const L = [[1, 3], [7, 3], [1, 5], [7, 5], [1, 7], [7, 7], [1, 9], [7, 9]].map(([x, y]) => [x * 16 + 8 - cx, y * 16 - 17 - cy]); for (const [x, y] of L) { const f = calm ? 0 : Math.floor(t / 110 + x) % 3; g.fillStyle = '#ee3b24'; g.fillRect(x - 2, y - 2 - f, 4, 5 + f); g.fillStyle = '#ffc83a'; g.fillRect(x - 1, y - f, 2, 3 + f); g.fillStyle = '#fff6dc'; g.fillRect(x - 1, y + 1, 2, 1); } g.drawImage(hallDark(cx, cy, W, H, t), 0, 0); },
+    over(g, cx, cy, W, H, t) { const L = HLAMP.map(([x, y]) => [x * 16 + 8 - cx, y * 16 - 17 - cy]); for (const [x, y] of L) { const f = calm ? 0 : Math.floor(t / 110 + x) % 3; g.fillStyle = '#ee3b24'; g.fillRect(x - 2, y - 2 - f, 4, 5 + f); g.fillStyle = '#ffc83a'; g.fillRect(x - 1, y - f, 2, 3 + f); g.fillStyle = '#fff6dc'; g.fillRect(x - 1, y + 1, 2, 1); } g.drawImage(hallDark(cx, cy, W, H, t), 0, 0); },
     onStep(x, y) { if (y <= 4) return { type: 'boss' }; },
   };
 }
@@ -156,13 +167,13 @@ function hallDef() {
 let ttl = null;
 St.draw.title = (g, W, H) => {
   const t = St.t; if (!ttl || ttl.W !== W || ttl.H !== H) {
-    const c = mkc(W, H), q = c.getContext('2d'), hz = Math.round(H * .66); ttl = { W, H, c, hz };
+    const c = mkc(W, H), hz = Math.round(H * .66), f = mkc(W, H); let q = c.getContext('2d'); ttl = { W, H, c, f, hz };
     grad(q, 0, 0, W, hz + 6, ['#2a4fc4', '#3b78e2', '#62aef0', '#a5dcf4', '#ffe9c6', '#ffc09a', '#ff9a86'], 1.05);
     const low = H < 210 || W > H, cx = Math.round(W * (W > H * 1.15 ? .36 : low ? .64 : .3)), cy = hz - Math.round(H * (low ? .24 : .16)), r = Math.round(Math.min(W * .34, H * (low ? .27 : .2))); ttl.low = low; ttl.hx = W > H * 1.15 ? .17 : low ? .25 : .27;
     halo(q, cx, cy, r * .9, r * 1.55, '#ffe9c6', 2);
     for (let i = 0; i < 120; i++) { const u = i / 120, a = -1.15 + u * TAU * .965, w = r * .19 * (1 - u * .72); q.fillStyle = '#fffefa'; ell(cx + Math.cos(a) * r, cy + Math.sin(a) * r, w * .5 + .8, w * .5 + .8)(q); }
-    q.drawImage(A.cloudD[0], Math.round(W * .5), Math.round(hz * .5)); q.drawImage(A.cloudT[1], Math.round(W * -.1), Math.round(hz * .2)); q.drawImage(A.cloudT[0], Math.round(W * .62), hz - 44); if (W > 230) q.drawImage(A.cloudD[1], Math.round(W * .06), Math.round(hz * .42));
-    hill(q, W, hz + 2, 14, .02, 3, H, ['#8fa8dc', '#7d92d0']);
+    ttl.cl = [[A.cloudD[0], .5, .5, 1.1], [A.cloudT[1], -.1, .2, .8], [A.cloudT[0], .62, 1 - 44 / hz, 1.6], ...(W > 230 ? [[A.cloudD[1], .06, .42, 1.3]] : [])];
+    q = f.getContext('2d'); hill(q, W, hz + 2, 14, .02, 3, H, ['#8fa8dc', '#7d92d0']);
     q.drawImage(shrink(A.castle, 62), cx - 43, hz - 58);
     hill(q, W, hz + 8, 9, .03, 8, H, ['#4fa9a0', '#3f918f', '#83d0b4']);
     hill(q, W, hz + 17, 6, .02, 5, H, ['#6cc46a', '#4fa85e', '#b0ea86']);
@@ -170,8 +181,10 @@ St.draw.title = (g, W, H) => {
     for (let i = 0; i < W * 2.2; i++) { const x = hash2(i, 11) * W | 0, y = hz + 20 + hash2(i, 12) ** .8 * (H - hz - 20) | 0; q.fillStyle = hash2(i, 13) > .5 ? '#3f9455' : '#b8f08c'; q.fillRect(x, y, 1, 2 + (y > H * .85 ? 1 : 0)); }
     for (let i = 0; i < W / 4; i++) { const x = hash2(i, 21) * W | 0, y = hz + 26 + hash2(i, 22) * (H - hz - 32) | 0; q.drawImage(SP.flow[i % 4], x, y); }
   }
-  g.drawImage(ttl.c, 0, 0);
-  if (!calm) for (let i = 0; i < 16; i++) { const u = (t * (.00005 + hash2(i, 7) * .00006) + hash2(i, 8)) % 1, x = (1.1 - u * 1.3) * W + Math.sin(t / 700 + i) * 8, y = H * (.12 + hash2(i, 9) * .5) + u * H * .34 + Math.sin(t / 500 + i * 2) * 5; g.drawImage(glyph(KANA[(i * 11) % KANA.length], i % 3 ? '#fffefa' : '#ee3b24'), Math.round(x), Math.round(y)); }
-  const f = Film.hero?.fr; if (f?.length) { const im = f[calm ? 0 : Math.floor(t / 150) % f.length], z = H > 200 ? 1 : 1; g.fillStyle = 'rgba(30,60,60,.35)'; ell(W * ttl.hx + 1, H - 15, 24, 5)(g); g.drawImage(im, Math.round(W * ttl.hx - 36 * z), Math.round(H - 14 - im.height * z), im.width * z, im.height * z); if (B.last && S.follow) g.drawImage(SP.tama, Math.round(W * ttl.hx + 34), H - 28); }
+  /* 空 → 雲 → ことばの はしくれ → 城と野原。文字は 城のうしろを とおす */
+  g.drawImage(ttl.c, 0, 0); for (const [im, x, y, v] of ttl.cl) { const n = W + im.width + 30; g.drawImage(im, Math.round(((W * x + im.width + (calm ? 0 : t * v * .0016)) % n + n) % n - im.width), Math.round(ttl.hz * y)); }
+  if (!calm) for (let i = 0; i < 7; i++) { const u = (t * (.00003 + hash2(i, 7) * .00003) + i / 7) % 1, x = (1.06 - u * 1.2) * W + Math.sin(t / 900 + i) * 5, y = ttl.hz * (.16 + hash2(i, 9) * .5) + u * ttl.hz * .2 + Math.sin(t / 700 + i * 2) * 3; g.drawImage(glyph(KANA[(i * 11) % KANA.length], '#fffefa'), Math.round(x), Math.round(y)); }
+  g.drawImage(ttl.f, 0, 0);
+  /* ボタンが 出ているあいだは、勇者が かくれないように 1歩 前へ */ const to = St.lift && H > W ? St.lift / St.css : 0; St.up = Math.abs(to - (St.up || 0)) < .5 ? to : lerp(St.up || 0, to, .18); const f = Film.hero?.fr, y = H - 14 - Math.round(St.up); if (f?.length) { const im = f[calm ? 0 : Math.floor(t / 150) % f.length]; g.fillStyle = 'rgba(30,60,60,.35)'; ell(W * ttl.hx + 1, y - 1, 24, 5)(g); g.drawImage(im, Math.round(W * ttl.hx - 36), y - im.height); if (B.last && S.follow) g.drawImage(SP.tama, Math.round(W * ttl.hx + 34), y - 14); }
   g.fillStyle = '#2f8450'; for (let x = 0; x < W; x += 1) { const h = 3 + hash2(x, 88) * 9 + (calm ? 0 : Math.sin(t / 500 + x * .3) * 1); if (hash2(x, 89) > .34) g.fillRect(x, Math.round(H - h), 1, 12); }
 };

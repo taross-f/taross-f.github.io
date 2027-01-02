@@ -23,8 +23,17 @@ const HERO2 = {
   u: [...HERO.u.slice(0, 16), '....KKTKTTTKK...', '.....KKKbbbK....', '........KKKK....'],
   s: [...HERO.s.slice(0, 16), '..KKTTKKTTTKK...', '..KbbK..KbbbK...', '..KKK....KKKK...'],
 };
-/* 村人：頭の形・服の色をさしかえて使いまわす */
-const BODY = ['..KaaKaaaaKaaK..', '.KaaaKaaaaKaAAK.', '.KsaKaaAaaaKASK.', '..KKKaaAaaAKKK..', '...KaaAAAaAAK...', '...KAAKKKKAAK...', '...KKK....KKK...'];
+/* 村人：頭の形・服の形・服の色を さしかえて使いまわす */
+const BODY = {
+  tunic: ['...KKaaaaaaKK...', '..KaKaaaaaAKAK..', '..KaKaaaaaAKAK..', '..KsKbbbbbbKSK..', '...KKaaaaaAKK...', '....KbbKKbbK....', '....KKK..KKK....'],
+  dress: ['...KKaaaaaaKK...', '..KaKawwwwAKAK..', '..KsKawwwwAKSK..', '...KaawwwwaAK...', '..KaaawwwwaaAK..', '..KaaaaaaaaaAK..', '...KKKKKKKKKK...'],
+  robe: ['...KKaaaaaaKK...', '..KaaKaaaaKaAK..', '..KaaaKssKaaAK..', '...KaaaKKaaAK...', '...KaaaaaaaAK...', '..KaaaaaaaaaAK..', '...KKKKKKKKKK...'],
+  apron: ['...KKaaaaaaKK...', '..KaKBaaaaBKAK..', '..KaKBBBBBBKAK..', '..KsKBbbbbBKSK..', '...KKBBBBBBKK...', '....KbbKKbbK....', '....KKK..KKK....'],
+  armor: ['..KKWKaaaaKGKK..', '..KWWKawwAKGGK..', '..KsKaawwaAKSK..', '...KKaawwaAKK...', '...KaaawwaaAK...', '....KGGKKGGK....', '....KKK..KKK....'],
+  shawl: ['...KKaaaaaaKK...', '..KaaKwwwwKaAK..', '..KaaKwwwwKaAK..', '..KKsKwwwwKSKK..', '...KaawwwwaAK...', '...KaaaaaaaAK...', '...KKKKKKKKKK...'],
+};
+/* 門番のやり（右に 3ドットぶん つぎたす） */
+const SPEAR = ['...', '.K.', 'KwK', 'KwK', 'KWK', '.K.', ...Array(12).fill('KnK')];
 const HEADS = {
   bald: ['....KKKKKKKK....', '...KsssssssSK...', '..KssssssssssK..', '..KsssssssssSK..', '.KwssssssssssWK.', '.KwwKKsssKKswWK.', '.KwssKsssKsswWK.', '..KsswwwwwwsSK..', '..KKwwwwwwwwKK..', '...KwwwwwwwWK...', '....KwwwwwWK....'],
   girl: ['.....KKKKKK.....', '..KKKfffffFKKK..', '.KpPKffffffKPpK.', '.KPfffffffffFPK.', '..KfffFffFffFK..', '..KffsFssFsfFK..', '..KfsssssssfFK..', '..KfsKsssKssFK..', '..KfsKsssKssFK..', '...KsossssosK...', '....KKssssKK....'],
@@ -36,7 +45,7 @@ const HEADS = {
   young: ['....KKKKKKKK....', '...KffffffffK...', '..KfffffffffFK..', '..KffffFffffFK..', '.KsfFsssssFfFsK.', '.KsKKsssssKKsSK.', '.KssKsssssKssSK.', '..KsssssssssSK..', '..KfsssssssfFK..', '..KffffffffFFK..', '...KKfffffFKK...'],
   sage: ['.....KKKKKK.....', '....KsssssSK....', '...KsssssssSK...', '...KsssssssSK...', '..KwwsssssswWK..', '.KwwwKKsKKwwwWK.', '.KwsssssssssSWK.', '.KwswwwwwwwwsWK.', '.KwwwwwwwwwwwWK.', '..KwwwwwwwwwWK..', '..KwwwwwwwwwWK..'],
 };
-function npc(head, cloth, cloth2, hair = '#4a2f63', hair2 = '#2b2140', body = BODY) {
+function npc(head, cloth, cloth2, hair = '#4a2f63', hair2 = '#2b2140', body = BODY.tunic) {
   return spr([...HEADS[head], ...body], { ...P, a: cloth, A: cloth2, f: hair, F: hair2 });
 }
 const SAGEBODY = ['.KaKwwwwwwwWKaK.', '.KaKwwwwwwwWKAK.', '.KsKKwwwwwWKKSK.', '..KKaKwwwWKAKK..', '...KaaKwWKAAK...', '...KAAAKKAAAK...', '....KKKKKKKK....'];
@@ -55,18 +64,18 @@ const SP = {};
 function buildMapSprites() {
   for (const d of 'dus') { SP['h' + d + 0] = spr(HERO[d], P); SP['h' + d + 1] = spr(HERO2[d], P); }
   SP.hr0 = flip(SP.hs0); SP.hr1 = flip(SP.hs1);
-  SP.osa = npc('bald', '#8a68d8', '#5b3e96');
+  SP.osa = npc('bald', '#8a68d8', '#5b3e96', 0, 0, BODY.robe);
   SP.osaBaby = spr(BABY, P);
   SP.osaKid = npc('kid', '#8a68d8', '#5b3e96');
-  SP.osaYoung = npc('young', '#8a68d8', '#5b3e96', '#b5683c', '#7a4030');
+  SP.osaYoung = npc('young', '#8a68d8', '#5b3e96', '#b5683c', '#7a4030', BODY.robe);
   SP.osaSage = npc('sage', '#8a68d8', '#5b3e96', 0, 0, SAGEBODY);
   SP.osaStone = spr([...HEADS.sage, ...SAGEBODY], { ...P, s: '#b9c3e2', S: '#8f9ac6', w: '#eef2fb', W: '#b9c3e2', a: '#8f9ac6', A: '#6f79a8' });
-  SP.hana = npc('girl', '#ff9dbd', '#e0568a', '#b5683c', '#7a4030');
-  SP.baba = npc('gran', '#35b3a6', '#1f7f86');
-  SP.shop = npc('shop', '#e8942a', '#b5641e');
-  SP.mon = npc('guard', '#2f8fd0', '#2a5aa8');
+  SP.hana = npc('girl', '#ff9dbd', '#e0568a', '#b5683c', '#7a4030', BODY.dress);
+  SP.baba = npc('gran', '#35b3a6', '#1f7f86', 0, 0, BODY.shawl);
+  SP.shop = npc('shop', '#fffefa', '#cdd6ec', 0, 0, BODY.apron);
+  SP.mon = spr([...HEADS.guard, ...BODY.armor].map((r, i) => r + SPEAR[i]), { ...P, a: '#2f8fd0', A: '#2a5aa8' });
   const cl = [['#ff7a52', '#c92a2f'], ['#ffc83a', '#e8942a'], ['#6fd0f0', '#2f8fd0'], ['#5fbd55', '#2c8a5c'], ['#c9aef7', '#8a68d8'], ['#fffefa', '#cdd6ec']], hr = [['#4a2f63', '#2b2140'], ['#b5683c', '#7a4030'], ['#ffc83a', '#e8942a'], ['#7a4030', '#4a2f3d']];
-  SP.vill = []; for (let i = 0; i < 16; i++) { const a = cl[i % 6], b = hr[(i * 7 >> 1) % 4]; SP.vill.push(npc(i % 3 === 1 ? 'girl' : i % 5 === 4 ? 'bald' : 'man', a[0], a[1], b[0], b[1])); }
+  SP.vill = []; for (let i = 0; i < 16; i++) { const a = cl[i % 6], b = hr[(i * 7 >> 1) % 4]; const hd = i % 3 === 1 ? 'girl' : i % 5 === 4 ? 'bald' : 'man'; SP.vill.push(npc(hd, a[0], a[1], b[0], b[1], BODY[hd === 'girl' ? 'dress' : hd === 'bald' ? 'robe' : 'tunic'])); }
   SP.tamaS = spr(CAT_S, P); SP.tama = spr(CAT_A, P); SP.tamaR = flip(SP.tama);
   SP.sign = spr(SIGN, P); SP.chest = spr(CHEST, P); SP.chestO = spr(CHEST_O, P); SP.pot = spr(POT, P); SP.book = spr(BOOK, P);
   SP.flow = FLOW.map(f => spr(f, P)); SP.oshiS = spr(OSHI_S, P);

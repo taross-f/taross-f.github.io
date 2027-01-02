@@ -8,7 +8,7 @@ const text = (path) => readFile(here(path), "utf8");
 const OUT = "../apps/mada-osanaide/";
 
 // 読みこむ順番に意味がある（後ろのファイルが前のファイルの定数を使う）
-const SCRIPTS = ["art-core", "art-foes", "art-map", "art-scene", "ui", "audio", "stage", "maps", "rules", "story", "main"];
+const SCRIPTS = ["art-core", "art-foes", "art-map", "art-scene", "art-ui", "ui", "audio", "stage", "maps", "rules", "story", "main"];
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i));
 const KANA = [...range(0x3041, 0x3096), ...range(0x30a1, 0x30fa), "ー", "・"];

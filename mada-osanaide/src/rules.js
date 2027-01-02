@@ -15,8 +15,8 @@ const upd = () => { drawStatus(); drawPlate(); drawInk(); };
 let F = null;
 function drawPlate() {
   const p = $('#plate'); if (!F || F.hide) { p.hidden = true; return; } p.hidden = false; const u = clamp(F.hp / F.max * 100, 0, 100);
-  if (!p.firstChild) p.innerHTML = '<div class="row"><span></span><span></span></div><div class="bar"><i></i></div><div class="pips"></div>'; const [a, b] = p.querySelectorAll('.row span'); a.textContent = nameOf(F.id); b.textContent = F.hp; p.querySelector('.bar i').style.width = u + '%';
-  const q = p.querySelector('.pips'); q.replaceChildren('インク'); q.style.display = F.pips === undefined ? 'none' : ''; for (let i = 0; i < (F.pipMax || 0); i++) { const d = mk('i', 'drop', q); d.style.background = i < F.pips ? INK : '#d9d3e6'; }
+  if (!p.firstChild) p.innerHTML = '<div class="row"><span></span><span></span></div><div class="bar"><s></s><i></i></div><div class="pips"></div>'; const [a, b] = p.querySelectorAll('.row span'); a.textContent = nameOf(F.id); b.textContent = F.hp; for (const e of p.querySelector('.bar').children) e.style.width = u + '%';
+  const q = p.querySelector('.pips'); q.replaceChildren('インク'); q.style.display = F.pips === undefined ? 'none' : ''; for (let i = 0; i < (F.pipMax || 0); i++) mk('i', 'drop' + (i < F.pips ? ' on' : ''), q);
 }
 function heal(n) { S.hp = Math.min(maxHp(), S.hp + n); }
 
