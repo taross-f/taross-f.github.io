@@ -33,14 +33,17 @@ uniform vec4 uPatchRect[${MAX_PATCHES}];
 uniform vec3 uPatchSrc[${MAX_PATCHES}];
 uniform float uRedden, uSickly;
 
-uvec3 pcg(uvec3 v) {
-  v = v * 1664525u + 1013904223u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  v ^= v >> 16u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  return v;
+// 画素ごとの乱数。MurmurHash3 の仕上げの式(作者がパブリックドメインとしている)で座標をかき混ぜる。
+uint mixBits(uint h) {
+  h = (h ^ (h >> 16u)) * 0x85ebca6bu;
+  h = (h ^ (h >> 13u)) * 0xc2b2ae35u;
+  return h ^ (h >> 16u);
 }
-vec3 rnd(vec3 p) { return vec3(pcg(uvec3(ivec3(p) + 4096)) >> 8u) / 16777215.; }
+vec3 rnd(vec3 p) {
+  uvec3 v = uvec3(ivec3(p) + 4096);
+  uint h = mixBits(v.x + mixBits(v.y + mixBits(v.z)));
+  return vec3(h >> 22u, (h >> 12u) & 1023u, (h >> 2u) & 1023u) / 1023.;
+}
 
 vec4 layer(sampler2D s, vec4 rect, vec2 src, vec2 p) {
   vec2 q = clamp(p, rect.xy + .5, rect.zw - .5) - rect.xy + src;
