@@ -141,7 +141,8 @@ button { font: inherit; color: inherit; }
   font-size: 12px; color: var(--ink-soft);
 }
 .lobby-footer a { text-underline-offset: 3px; text-decoration-color: var(--rule); }
-.lobby-footer > a { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+/* アカウント名は下線が2つ続く。BIZ UDPGothic だと下線が短く、1つに見えるので、端末の書体で出す */
+.lobby-footer > a { display: inline-flex; align-items: center; gap: 5px; font-family: system-ui, sans-serif; letter-spacing: .05em; text-decoration: none; }
 
 /* 全異変を見破った人に押される印 */
 .seal {
