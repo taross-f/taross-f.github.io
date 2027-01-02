@@ -9,3 +9,6 @@ Gemfile
 Gemfile.lock
 node_modules
 teirei-kaigi/scripts/fonts
+teirei-kaigi/src/font
+teirei-kaigi/cg/build
+__pycache__
