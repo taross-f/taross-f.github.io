@@ -353,7 +353,12 @@ async function areaName(t) { if (TEST) return; const e = $('#area'); e.textConte
 /* ---- ポチの顔 ---- */
 const Pochi = {
   mood: 'ok', hollow: false, classic: false, plain: false, fill: 1, mirror: null, cv: mkc(27, 20), b: null,
-  draw(t) { this.paint(t); if (this.mirror) { const m = this.mirror.getContext('2d'); m.clearRect(0, 0, 27, 20); m.drawImage(this.cv, 0, 0); } },
+  draw(t) { this.paint(t); if (this.mirror) this.small(this.mirror, t); },
+  /* 題字のマスに おさまる 小さいポチ。クリアすると 顔がつく */
+  small(k, t) {
+    const g = k.getContext('2d'), c = k.width >> 1, y = Math.round(k.height * .36), d = (x, y, w, h, q = '#fffdf6') => { g.fillStyle = q; g.fillRect(x, y, w, h); }; g.clearRect(0, 0, k.width, k.height); g.drawImage(k.face, 0, 0); if (this.plain) return;
+    const e = Math.round(k.width * .13), h = Math.floor(t / 130) % 23 ? 2 : 1; for (const x of [c - e, c + e]) { d(x, y + 2 - h, 1, h); d(x + Math.sign(x - c), y + 3, 1, 1, '#ffb09c'); } d(c, y + 3, 1, 1);
+  },
   paint(t) {
     const g = this.cv.getContext('2d'), d = (x, y, w, h, c = eye) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; g.clearRect(0, 0, 27, 20); let eye = '#fff';
     if (this.classic) { for (let i = 0; i < 4; i++) d(10 + i, 9 + i, 7 - i * 2, 1); return; }

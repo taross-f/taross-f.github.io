@@ -41,14 +41,15 @@ async function run(sc) { clock0 = performance.now(); if (sc !== 'prologue' && sc
 
 /* ---- タイトル ---- */
 function clean() { safe = null; St.lift = 0; document.querySelectorAll('.over').forEach(e => e.remove()); hideBal(); unselect(); F = null; cur = null; St.parts = []; St.pops = []; St.cover = 0; St.inv = 0; B.foe = null; Mp.free = false; Pochi.mirror = null; win.classList.remove('page'); win.style.transform = ''; ctl.replaceChildren(); ctlOn(false); sheet.replaceChildren(); $('#plate').hidden = true; $('#hand')?.remove(); penSvg.replaceChildren(); setNext(false); maruQ.length = 0; }
-/* 題字の紙を、舞台の粒に合わせて 置きなおす（画面の向きが かわっても） */
+/* 題字を置く（画面の向きが かわっても 置きなおす）。紙とマスは 舞台の粒、字は「16ドットの整数倍」で いちばん近い大きさ */
 function layTitle() {
-  const sl = $('#title .slip'); if (!sl) return; const { W, H, css } = St, room = W > H ? H - 12 : Math.round(H * .66) - 46, n = [30, 24, 20].find(n => 5 * (n + 4) + 18 <= room && 3 * (n + 4) + 20 <= W * .69) || 20; if (sl._n === n && sl._s === css) return; sl._n = n; sl._s = css;
-  const g = logoPic(n), b = sl.querySelector('button'); sl.querySelector(':scope>canvas')?.remove(); g.k.style.width = g.k.width * css + 'px'; sl.prepend(g.k); sl.parentNode.style.setProperty('--lw', g.k.width * css + 'px'); b.style.cssText = `left:${g.x * css}px;top:${g.y * css}px;width:${g.c * css}px;height:${g.c * css}px`; penClear('title'); if (sl._on) setTimeout(() => { if (b.isConnected && !b.disabled) penCircle(b, 'title'); }, 60); sl._on = 1;
+  const sl = $('#title .slip'); if (!sl) return; const { css } = St, d = devicePixelRatio || 1, k = Math.round(css * d), cell = clamp(Math.min(innerWidth * .132, innerHeight * .086), 42, 66), p = Math.max(1, Math.round(cell * .86 * d / 16)), c = Math.round(16 * p / .86 / k), id = [c, k, p, d].join(); if (sl._id === id) return; const again = sl._id; sl._id = id;
+  const g = logoPic(c, k, p), b = sl.querySelector('button'), px = v => v * k / d + 'px', w = Math.floor(c * .41) * 2 - 1, f = pochiMini(w), m = Pochi.mirror = mkc(w, f.height); m.face = f; m.style.width = px(m.width); b.replaceChildren(m);
+  sl.querySelector(':scope>canvas')?.remove(); g.cv.style.width = g.cv.width / d + 'px'; sl.prepend(g.cv); sl.parentNode.style.setProperty('--lw', g.cv.width / d + 'px'); b.style.cssText = `left:${px(g.x)};top:${px(g.y)};width:${px(c)};height:${px(c)}`; penClear('title'); if (again) setTimeout(() => { if (b.isConnected && !b.disabled) penCircle(b, 'title'); }, 60);
 }
 async function title() {
   clean(); const m = meta.get(), sv = load(); S = fresh(); St.mode = 'title'; setMode('full'); area('black'); edge('#2a4fc4', '#4fa85e'); fit(); Pochi.classic = false; Pochi.hollow = false; Pochi.fill = 1; Pochi.plain = !m.cleared; Pochi.mood = 'ok'; play('title');
-  const o = mk('div', 'over', game); o.id = 'title'; const slip = mk('div', 'slip', o), btn = mk('button', '', slip); btn.setAttribute('aria-label', '▼ はじめる'); btn.append(Pochi.mirror = mkc(27, 20)); layTitle();
+  const o = mk('div', 'over', game); o.id = 'title'; const slip = mk('div', 'slip', o), btn = mk('button', '', slip); btn.setAttribute('aria-label', '▼ はじめる'); layTitle();
   const foot = mk('div', 'foot', o), hint = mk('div', 'hint paper', foot); mk('b', 'tri', hint); hint.append('を おすと はじまる'); setTimeout(() => { if (btn.isConnected && !btn.disabled) penCircle(btn, 'title'); }, 700);
   const w = waiter(); btn.onclick = () => { audioOn(); w.done(); }; 
   const key = e => { if (/^(Enter| |z)$/i.test(e.key) && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') btn.click(); }; addEventListener('keydown', key); try { await w.p; } finally { removeEventListener('keydown', key); }

@@ -3,21 +3,22 @@
    舞台の絵と おなじ粒の ドットで描き、fit() が決めた大きさ（--u）で CSS にわたす
    ============================================================ */
 
-/* ---- 題字 ----  解星特ミン ExtraBold(OFL) を ドットに起こしたもの。1行 = 16進。大きさちがいで 3つ */
-const LOGO = {
-  30: { ま:'00030000000fc000000fc0000003c0000003c0000003c0000003f00000c3f80000fff800007ff000003fff0000079f8008038f800c03ff8007ffff0007fffc0001fff000007fc0000003c0000003c0000003c00000ffe00003fff800078ffe000703ff800707ff8003ffffc001ffc7c000ff8380001c0000', だ:'000001c0007000f000fc0c78007c0f38003c07380038078000780300007e0000407f00007ffe1f803ffc7fe03ff81fe00fe007e000c00fe000d0000001f0000001e0000003e0000003c0000003c2000007820000078300000f8380001f03e3e01f03fff03f01fff03e00fff01e003fe01e00000008000000', を:'00100000007c0000003c0000003f8000003fc000003fc000107fc0001fff00001ffc000007f00f8000e01fe000e031e001f061f003fcc7f0079d9fe00f0fffe01f0ffe003e1fe0003e1f00003e3e00001c7e000000de000000de000001ce000001c0100001fffc0000fffc00007ffc00003ff8000003c000', お:'000000000000000001e0000001f0000000f8000000f0000000f0000000ff07c000ff9ff000ff3ff823ff21fc3ffe00fc3ff800780fe0003000e0fe0000e7ff8000fe0fc000f807c000f007e003e007e027e007e07f7407e0fe760fc0fff3ffc07df3ff8079f1fe0001f0100000e000000000000000000000', さ:'00060000001f0000001f0000003fc000001e7f00001e3f80000f1f801807ff001e03fe000ffffc000ffff80007fff80001ff3e0000001f0000000f0000000f8000000fc0003fffc000707fe000e01fe001c007e001e003c001e0010001f8000001fff00000fffc0000fffc00007ffc00001ff8000001c000', な:'00100000007c0000007c0000003c0000003f8000003f8000307f80003fff3f001ffe7fc00ff807e003e003f000ec0ff001f83ff001f061e003e0e00007c0e0000f80e0001f80e0001f00e0003f00e0003e0ff0003e3ff8001c7ffe000061ff000060ff800061ffc0007ff7c0003ff7c0001fe38000030000', い:'00000000000000000000000000000000780000003c0000003e0000003f0000003f0000001f001f001f00ffc01e000ff01e0003f81e0001f81e0801f81e1800fc1e3000fc1e3000f81e7000781ee000200fe000000fe0000007f0000007f0000003f8000000f0000000000000000000000000000000000000', で:'000000000000000000001c000000ff800007ffc0003fffc063ffff80ffff80007fe700f07f8600783e0c073c001c03b8001c0380001c0380003c0000003c0000003c0000003c0000003c0000003c0000003c0000003e0000003ff000001ffc00000ffe000007ff000003fe00000038000000000000000000' },
-  24: { ま:'001800003c00003e00001e00000e00000f8001ff8001ff0000ffe0001cf0000df00fffe00fffc003fe00001c00000e00001e0003ff000fffc00c1ff00e3ff007fef803fc78007000', だ:'00001801c01e03e0fe00e07600e07001e02001f00067f1f07fe3f83f807c0300fc0300000380000780000700000f10000e10001e18001e1c303c1ffc3c0ffc3c07fc380060100000', を:'00c00001e00000f00000fc0000fc003ffc001ff0000f80f00181f803003c07e43c0e6dfc1e7ff83c7f803c7c0038f00039f00003700003700003000003ff8003ffc001ff80003e00', お:'00000000000007800003c00001c00001f00001f8fc01f9fe27f83f3ff01f3fc00e0187c001bff001e0f803c0780780785f80787f80f8ff99f87fdff0738fe0038000000000000000', さ:'00300000780000fc000077e00071f00039f0181fe01fffc00fff8007ff8000c1e00000e00000f0003cf801fff80381f803007803803003c00003ff0003ff8001ffc000ff80000e00', な:'00400001e00000e00000fc0000fc0033fc003ffbf01fe0f803807c03e1fc03c33c0786000f06001e06003e06003c07003c7f0038ffc0019fe00187f0018ff801ff7800fe78001c00', い:'0000000000000000007000007800003c00003c00003c01e03c07f83c007c3c003e38001e38401f38c01f1d801e1d80041f80001f80000fc00007c000038000000000000000000000', で:'0000000000000003f0001ff801fff8fffe00ff98187e300e38306700607600603000e00000e00000e00000e00000e00000f00000f80000ffc0007fe0003fe0000fc0000000000000' },
-  20: { ま:'0060000f000070000300003c007fc003f8000f70003781eff00ffe007f00003000030007f800ffe0187f80fff807f3801c00', だ:'0000c0780e03836038300381003c007fcf87f9fc1e03c06008070000e0000e0001c4001c6003c718383fc783fe380fc30000', を:'0180003c0001f0001f003ff003fc000f0780601c0781e0de7c1cff838f8079e0033c0007c0004c00061c007fe003fe000f80', お:'0000006000070000700003c0003e7e07eff7fc0f3f8060e1e003ff80383c0703c1f03cffc7cff7f8773f0271c00600000000', さ:'00c0001e0001f8001cf020ef0307f01ffe01ffc007ce0000700007801ffc030fc0603c060180700007fc007fe003fc000780', な:'018000380001e0001f0067e003fcf81f03c0783e070fc0e1801e1803c3803838078f8033fe0033f0023f803ffc01fb800f00', い:'000000000000000700007800038000380f83807c3801e3880f3980f3900f3b0063f0001f0001f0000f000000000000000000', で:'0000000000003f801ff8fff90ffe0c7cc263083f018180181001800038000380003c0001e0001fe000ff0007f00000000000' },
-};
-/* 原稿用紙に 縦書きの題字。▼のマスは あけておき、ボタンを 重ねる（x,y = そのマスのまんなか） */
-function logoPic(n) {
-  const c = n + 4, m = 6, gap = 3, W = 3 * c + 2 * gap + m * 2, H = 5 * c + m * 2, k = mkc(W + 2, H + 6), g = k.getContext('2d'), R = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(x, y, w, h); };
+/* ---- 題字 ----  本文と おなじ DotGothic16 の字を、16×16 の点にしたもの。1行 = 16進4けた */
+const LOGO = { ま: '00000100010001007ff8010001007ff80100010001003f0041c0412041103e08', だ: '0000101010481024ff101000200023f820002000400042004400840083f80000', を: '00000200020002007ff004000f00088c10b020c02380448008800880080007f8', お: '00000400040004307f8c0402040007e01c1824044404840484044408381001e0', さ: '0000020002000100009c7fe00040002000100fe8101c2000200010080ff00000', な: '0000040004000800ff7808041000104020402040404047c08860085008880700', い: '000000000000402040204010401040084008400840044104210422001c000000', で: '000000000000fffc00c001080224041208080800080008000400060001f00000' };
+/* 1字を 点で描く。x,y = 字のまんなか、p = 1点の画素数、e = ふとらせる画素数（前からの 太さ）。「まだな」は もとの字が 半点ずれている */
+function logoChar(g, ch, x, y, p, e = Math.round(p * .52)) {
+  const X = Math.round(x - 7.5 * p + ('まだな'.includes(ch) ? p / 2 : 0) - e / 2), Y = Math.round(y - 7.9 * p - e / 2); g.fillStyle = INK;
+  for (let r = 0; r < 16; r++) { const v = parseInt(LOGO[ch].substr(r * 4, 4), 16); for (let c = 0; c < 16; c++) if (v & 1 << 15 - c) g.fillRect(X + c * p, Y + r * p, p + e, p + e); }
+}
+/* 原稿用紙に 縦書きの題字。c = マスの大きさ（舞台の粒）、k = 1粒の画素数。▼のマスは あけておき、ボタンを 重ねる（x,y = そのマスのまんなか） */
+function logoPic(c, k, p) {
+  const m = 6, gap = 3, W = 3 * c + 2 * gap + m * 2, H = 5 * c + m * 2, cv = mkc((W + 2) * k, (H + 6) * k), g = cv.getContext('2d'), R = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(x * k, y * k, w * k, h * k); };
   R('rgba(13,8,24,.32)', 1, 5, W + 1, H + 1); R(INK, 1, 0, W, H + 2); R(INK, 0, 1, W + 2, H); R('#fffdf6', 1, 1, W, H); R('#e4dcea', 1, H, W, 1); R('#e4dcea', W, 1, 1, H);
-  let px = 0; ['まだ', '▼を', 'おさないで'].forEach((t, i) => {
-    const x0 = 1 + W - m - (i + 1) * c - i * gap, y0 = 1 + m; g.fillStyle = '#b9ded4'; for (let r = 0; r <= 5; r++) g.fillRect(x0, y0 + Math.min(r * c, 5 * c - 1), c, 1); g.fillRect(x0, y0, 1, 5 * c); g.fillRect(x0 + c - 1, y0, 1, 5 * c);
-    [...t].forEach((ch, r) => { if (ch === '▼') { px = x0 + c / 2; return; } const s = LOGO[n][ch], w = Math.ceil(n / 4); g.fillStyle = INK; for (let y = 0; y < n; y++) { const v = parseInt(s.substr(y * w, w), 16); for (let x = 0; x < n; x++) if (v & 1 << (w * 4 - 1 - x)) g.fillRect(x0 + 2 + x, y0 + r * c + 2 + y, 1, 1); } });
+  let x = 0; ['まだ', '▼を', 'おさないで'].forEach((t, i) => {
+    const x0 = 1 + W - m - (i + 1) * c - i * gap, y0 = 1 + m; for (let r = 0; r <= 5; r++) R('#b9ded4', x0, y0 + Math.min(r * c, 5 * c - 1), c, 1); R('#b9ded4', x0, y0, 1, 5 * c); R('#b9ded4', x0 + c - 1, y0, 1, 5 * c);
+    [...t].forEach((ch, r) => { if (ch === '▼') x = x0 + c / 2; else logoChar(g, ch, (x0 + c / 2) * k, (y0 + (r + .5) * c) * k, p); });
   });
-  return { k, x: px, y: 1 + m + c / 2, c };
+  return { cv, x, y: 1 + m + c / 2 };
 }
 
 /* ---- 机 ----  場所ごとに 色だけかえた 木目。[板, 明, 暗, すじ] */
@@ -38,6 +39,14 @@ function pochiPic(hollow) {
     { p: g => { g.lineWidth = 3.6; g.beginPath(); g.moveTo(5.3, 4.9); g.lineTo(21.7, 4.9); g.lineTo(13.5, 14.9); g.closePath(); g.fill(); g.stroke(); }, c: hollow ? ['#d9d0e6', '#efe9f4', '#fffdf6'] : ['#a01d2e', '#c92a2a', '#ee3b24', '#ff5a3a', '#ff8765'], k: 5, d: .1, b: .06 },
     hollow ? null : { p: ell(7.2, 5, 2.1, .8, -.15), c: ['#ffd9cc'], flat: 0 },
   ]), k = mkc(W, H), g = k.getContext('2d'), s = tint(b, '#fffdf6'); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(s, x, y); g.drawImage(b, 0, 0); return k;
+}
+/* 題字のマスに おさまる 小さいポチ。w = はば（奇数）。形は 1段ずつ せばめて とがらせ、色は 大きい絵から ひろう */
+function pochiMini(w) {
+  const s = Math.round(w * .16), h = s + (w + 1) / 2, B = pochiPic().getContext('2d').getImageData(0, 0, 27, 20).data, k = mkc(w, h), g = k.getContext('2d');
+  for (let y = 0; y < h; y++) { const q = y ? Math.max(0, y - s) : 1; for (let x = q; x < w - q; x++) {
+    let c = INK; if (y && x > q && x < w - 1 - q) { let u = 1 + x * 24 / (w - 1), v = 1 + y * 17 / (h - 1); for (let n = 0; n < 6; n++) { const i = (Math.round(v) * 27 + Math.round(u)) * 4; if (B[i] > 120 && B[i + 2] < 210) { c = `rgb(${B[i]},${B[i + 1]},${B[i + 2]})`; break; } u += Math.sign(13 - u) * .8; v += Math.sign(7 - v) * .5; } }
+    g.fillStyle = c; g.fillRect(x, y, 1, 1);
+  } } return k;
 }
 
 /* ---- ちいさい絵 ---- */
@@ -67,8 +76,9 @@ const UI = {
 function haloPic() { const W = 150, H = 110, k = mkc(W, H), g = k.getContext('2d'); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = 1 - Math.hypot((x - 75) / 74, (y - 55) / 54); if (v <= 0) continue; const b = bay(x, y), c = v * 1.5 - .5 > b ? '#3a1d4a' : v * 1.7 - .15 > b ? '#26163a' : v * 2 > b ? '#170e28' : 0; if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } } return k; }
 /* 結果の画面の 題字：横書き 2段 */
 function logoWide() {
-  const n = 20, c = 21, k = mkc(c * 5 + 2, c * 2 + 4), g = k.getContext('2d'); ['まだ▼を', 'おさないで'].forEach((t, r) => { const a = [...t], x0 = r ? 1 : 12; a.forEach((ch, i) => { const X = x0 + i * c, Y = r * (c + 2); if (ch === '▼') { g.drawImage(pochiPic(), X - 4, Y + 1); return; } const s = LOGO[n][ch], w = 5; g.fillStyle = INK; for (let y = 0; y < n; y++) { const v = parseInt(s.substr(y * w, w), 16); for (let x = 0; x < n; x++) if (v & 1 << (19 - x)) g.fillRect(X + x, Y + y, 1, 1); } }); });
-  k.style.width = `calc(var(--u)*${k.width})`; return k;
+  const d = devicePixelRatio || 1, p = Math.max(1, Math.round(Math.min(46, (innerWidth - 84) / 5.4) * d / 16)), c = Math.round(17 * p), b = pochiMini(17), z = Math.max(1, Math.round(c * .8 / 17)), cv = mkc(c * 5 + 2 * p, c * 2 + 3 * p), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  ['まだ▼を', 'おさないで'].forEach((t, r) => [...t].forEach((ch, i, a) => { const x = cv.width / 2 + (i - (a.length - 1) / 2) * c, y = p + (r + .5) * c + r * p; if (ch === '▼') g.drawImage(b, Math.round(x - b.width * z / 2), Math.round(y - b.height * z / 2), b.width * z, b.height * z); else logoChar(g, ch, x, y, p); }));
+  cv.style.width = cv.width / d + 'px'; return cv;
 }
 
 /* CSS へ わたす（画素ぴったりに 引きのばしてから わたすので、ぼけない） */
