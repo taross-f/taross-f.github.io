@@ -2,7 +2,9 @@
    ui : 原稿用紙のメッセージウィンドウと、動かせる言葉
    ============================================================ */
 const $ = s => document.querySelector(s);
-const mk = (tag, cls, par, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; if (par) par.append(e); return e; };
+const mk = (tag, cls, par, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) put(e, txt); if (par) par.append(e); return e; };
+/* 文字を入れる。▼は フォントに ないので、絵で 置きかえる */
+const put = (e, t) => { for (const p of String(t).split(/([▼▽])/)) if (p === '▼' || p === '▽') { const b = mk('b', 'tri', e); b.setAttribute('role', 'img'); b.setAttribute('aria-label', '▼'); } else if (p) e.append(p); };
 const setMode = c => { const k = ['wide', 'land', 'roomy', 'nav'].filter(q => game.classList.contains(q)); game.className = [...c.split(' '), ...k].filter(Boolean).join(' '); };
 const TEST = !!window.__TEST__;          /* 自動プレイ検証のときだけ true */
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -85,7 +87,7 @@ function drawSheet(tpl, slots, instant) {
   if (TEST) { const mx = Math.max(-1, ...pos.map(p => p.x + (p.e.slot ? [...label(slots[p.e.slot].word)].length : 1))); if (pos.rows > G.rows || mx > G.cols || G.more) window.__over?.(tpl, pos.rows, mx, G.more); if (pos.rows > tpl.split('\n').length) window.__wrap?.(tpl, slots); window.__seen?.(tpl, slots); }
   for (const p of pos) {
     if (p.e.slot) { const h = slots[p.e.slot], t = h.tile && h.tile.isConnected ? h.tile : mkTile(h); t.className = 'w ' + h.word.t + (instant ? ' hl' : ' typing'); t.style.width = [...label(h.word)].length * G.cell + 'px'; t.style.transform = px(p.x, p.y); sheet.append(t); if (!instant) t.querySelectorAll('i').forEach((i, k, a) => { i.classList.remove('on'); units.push({ el: i, tile: t, last: k === a.length - 1, c: 'あ' }); }); }
-    else { const s = mk('span', 'g', sheet); if (p.e.c === '▼' || p.e.c === '▽') mk('b', 'tri', s); else s.textContent = p.e.c; s.style.transform = px(p.x, p.y); if (instant) s.classList.add('on'); else units.push({ el: s, c: p.e.c }); M.glyphs.push({ el: s, e: p.e }); }
+    else { const s = mk('span', 'g', sheet); if (p.e.c === '―') mk('b', 'dash', s); else put(s, p.e.c); s.style.transform = px(p.x, p.y); if (instant) s.classList.add('on'); else units.push({ el: s, c: p.e.c }); M.glyphs.push({ el: s, e: p.e }); }
   }
   return M;
 }
@@ -249,7 +251,7 @@ function choose(list, o = {}) {
 
 /* ---- ポチの吹きだし ---- */
 let balT = 0;
-function say1(t, ms = 0, boss) { hideBal(); if (TEST) return; const b = mk('div', boss ? 'px boss' : 'paper', boss ? stageEl : $('#wa')); b.id = 'bal'; for (const part of t.split(/(▼|▽)/)) part === '▼' || part === '▽' ? mk('b', 'tri', b) : b.append(part); Sfx.pochi(); clearTimeout(balT); if (ms) balT = setTimeout(hideBal, ms); }
+function say1(t, ms = 0, boss) { hideBal(); if (TEST) return; const b = mk('div', boss ? 'px boss' : 'paper', boss ? stageEl : $('#wa')); b.id = 'bal'; put(b, t); Sfx.pochi(); clearTimeout(balT); if (ms) balT = setTimeout(hideBal, ms); }
 function hideBal() { clearTimeout(balT); $('#bal')?.remove(); }
 
 /* ---- 赤ペン（プレイヤーの手の線）---- */

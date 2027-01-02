@@ -125,7 +125,9 @@ box-shadow:inset 0 var(--u) var(--h),0 calc(var(--u)*2) var(--s),0 var(--n) var(
 #sheet{position:relative;width:100%;outline:0}
 #sheet .g{position:absolute;left:0;top:0;display:grid;place-items:center;width:var(--c);height:var(--c);font-size:var(--f);line-height:1;opacity:0}
 #sheet .g.on{opacity:1}
-.tri{display:inline-block;width:1em;height:1em;background:currentColor;clip-path:polygon(0 18.75%,100% 18.75%,100% 31.25%,93.75% 31.25%,93.75% 37.5%,87.5% 37.5%,87.5% 43.75%,81.25% 43.75%,81.25% 50%,75% 50%,75% 56.25%,68.75% 56.25%,68.75% 62.5%,62.5% 62.5%,62.5% 68.75%,56.25% 68.75%,56.25% 75%,43.75% 75%,43.75% 68.75%,37.5% 68.75%,37.5% 62.5%,31.25% 62.5%,31.25% 56.25%,25% 56.25%,25% 50%,18.75% 50%,18.75% 43.75%,12.5% 43.75%,12.5% 37.5%,6.25% 37.5%,6.25% 31.25%,0 31.25%)}
+.tri{display:inline-block;vertical-align:-.125em;width:1em;height:1em;background:currentColor;clip-path:polygon(0 18.75%,100% 18.75%,100% 31.25%,93.75% 31.25%,93.75% 37.5%,87.5% 37.5%,87.5% 43.75%,81.25% 43.75%,81.25% 50%,75% 50%,75% 56.25%,68.75% 56.25%,68.75% 62.5%,62.5% 62.5%,62.5% 68.75%,56.25% 68.75%,56.25% 75%,43.75% 75%,43.75% 68.75%,37.5% 68.75%,37.5% 62.5%,31.25% 62.5%,31.25% 56.25%,25% 56.25%,25% 50%,18.75% 50%,18.75% 43.75%,12.5% 43.75%,12.5% 37.5%,6.25% 37.5%,6.25% 31.25%,0 31.25%)}
+/* ダッシュ（フォントに ない）。となりのマスまで つなげて引く */
+.dash{width:calc(var(--c) + 1px);height:calc(var(--f)/16);background:currentColor}
 /* ことばの札。z-index は #next(8) より上。▼の透明な余白が 3行目の右はしに かぶるため */
 .w{--h:var(--name);--hl:var(--namel);--hd:var(--named);position:absolute;left:0;top:0;height:var(--c);color:var(--ink);touch-action:none;transition:transform .24s cubic-bezier(.3,1.35,.5,1),opacity .12s;z-index:9}
 .w.num{--h:var(--num);--hl:var(--numl);--hd:var(--numd)}.w.eff{--h:var(--eff);--hl:var(--effl);--hd:var(--effd)}
@@ -296,7 +298,7 @@ box-shadow:inset 0 var(--u) var(--h),0 calc(var(--u)*2) var(--s),0 var(--n) var(
 #book .by{text-align:right;margin:0}
 #book .st{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4)}
 #book .st div{display:grid;gap:3px;justify-items:center;padding:9px 6px 8px;background:#f6f1fa;box-shadow:0 var(--n) #d8cfe3,0 var(--u) #d8cfe3,var(--n) 0 #d8cfe3,var(--u) 0 #d8cfe3;color:var(--soft);line-height:1.3;text-align:center}
-#book .st b{font-weight:400;font-size:var(--tb);line-height:1.1;color:var(--ink);text-shadow:var(--bold)}
+#book .st div>b{font-weight:400;font-size:var(--tb);line-height:1.1;color:var(--ink);text-shadow:var(--bold)}
 #book h2{display:flex;align-items:baseline;font-weight:400;font-size:var(--tb);line-height:1.3;margin:0 0 8px;text-shadow:var(--bold)}#book h2 span{margin-left:auto;font-size:var(--t);text-shadow:none}
 #book section+section{padding-top:8px}
 #book .track{display:grid;grid-template-columns:repeat(12,1fr);gap:calc(var(--u)*2) 0;justify-items:center;margin:0 0 10px;padding:calc(var(--u)*4) calc(var(--u)*2);background:#f6f1fa;box-shadow:0 var(--n) #d8cfe3,0 var(--u) #d8cfe3,var(--n) 0 #d8cfe3,var(--u) 0 #d8cfe3}
@@ -304,12 +306,12 @@ box-shadow:inset 0 var(--u) var(--h),0 calc(var(--u)*2) var(--s),0 var(--n) var(
 #book .tip{margin:0;text-align:center;line-height:1.6;color:var(--soft);white-space:pre-line}
 #book ul{list-style:none;margin:0;padding:0}
 #book li{border-top:var(--u) solid var(--line);padding:10px 2px 10px calc(var(--u)*21);position:relative;line-height:1.4;min-height:calc(var(--u)*17 + 18px)}#book li:last-child{border-bottom:var(--u) solid var(--line)}
-#book li b{font-weight:400;display:block;text-shadow:var(--bold)}
+#book li>b{font-weight:400;display:block;text-shadow:var(--bold)}
 #book li small{display:block;text-wrap:balance;font-size:var(--t);color:var(--soft)}
 #book small.br{text-indent:-.5em}
 #book li::before{content:"";position:absolute;left:0;top:9px;width:calc(var(--u)*17);height:calc(var(--u)*17);background:var(--i-no) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 #book li.ok::before{background-image:var(--i-hana)}#book .side li.ok::before{background-image:var(--i-niju)}
-#book li.no b{color:#a79bbd;text-shadow:none}#book li.more{padding-left:2px;text-align:center;color:var(--soft);min-height:0}#book li.more::before{display:none}
+#book li.no>b{color:#a79bbd;text-shadow:none}#book li.more{padding-left:2px;text-align:center;color:var(--soft);min-height:0}#book li.more::before{display:none}
 #book .btns{display:grid;justify-items:center;padding-top:4px}
 #hand{position:absolute;z-index:38;pointer-events:none;will-change:transform}
 #fade{position:absolute;inset:0;z-index:36;background:#0d0818;opacity:0;pointer-events:none}
@@ -967,7 +969,9 @@ function skin(U, area) {
    ui : 原稿用紙のメッセージウィンドウと、動かせる言葉
    ============================================================ */
 const $ = s => document.querySelector(s);
-const mk = (tag, cls, par, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; if (par) par.append(e); return e; };
+const mk = (tag, cls, par, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) put(e, txt); if (par) par.append(e); return e; };
+/* 文字を入れる。▼は フォントに ないので、絵で 置きかえる */
+const put = (e, t) => { for (const p of String(t).split(/([▼▽])/)) if (p === '▼' || p === '▽') { const b = mk('b', 'tri', e); b.setAttribute('role', 'img'); b.setAttribute('aria-label', '▼'); } else if (p) e.append(p); };
 const setMode = c => { const k = ['wide', 'land', 'roomy', 'nav'].filter(q => game.classList.contains(q)); game.className = [...c.split(' '), ...k].filter(Boolean).join(' '); };
 const TEST = !!window.__TEST__;          /* 自動プレイ検証のときだけ true */
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1050,7 +1054,7 @@ function drawSheet(tpl, slots, instant) {
   if (TEST) { const mx = Math.max(-1, ...pos.map(p => p.x + (p.e.slot ? [...label(slots[p.e.slot].word)].length : 1))); if (pos.rows > G.rows || mx > G.cols || G.more) window.__over?.(tpl, pos.rows, mx, G.more); if (pos.rows > tpl.split('\n').length) window.__wrap?.(tpl, slots); window.__seen?.(tpl, slots); }
   for (const p of pos) {
     if (p.e.slot) { const h = slots[p.e.slot], t = h.tile && h.tile.isConnected ? h.tile : mkTile(h); t.className = 'w ' + h.word.t + (instant ? ' hl' : ' typing'); t.style.width = [...label(h.word)].length * G.cell + 'px'; t.style.transform = px(p.x, p.y); sheet.append(t); if (!instant) t.querySelectorAll('i').forEach((i, k, a) => { i.classList.remove('on'); units.push({ el: i, tile: t, last: k === a.length - 1, c: 'あ' }); }); }
-    else { const s = mk('span', 'g', sheet); if (p.e.c === '▼' || p.e.c === '▽') mk('b', 'tri', s); else s.textContent = p.e.c; s.style.transform = px(p.x, p.y); if (instant) s.classList.add('on'); else units.push({ el: s, c: p.e.c }); M.glyphs.push({ el: s, e: p.e }); }
+    else { const s = mk('span', 'g', sheet); if (p.e.c === '―') mk('b', 'dash', s); else put(s, p.e.c); s.style.transform = px(p.x, p.y); if (instant) s.classList.add('on'); else units.push({ el: s, c: p.e.c }); M.glyphs.push({ el: s, e: p.e }); }
   }
   return M;
 }
@@ -1214,7 +1218,7 @@ function choose(list, o = {}) {
 
 /* ---- ポチの吹きだし ---- */
 let balT = 0;
-function say1(t, ms = 0, boss) { hideBal(); if (TEST) return; const b = mk('div', boss ? 'px boss' : 'paper', boss ? stageEl : $('#wa')); b.id = 'bal'; for (const part of t.split(/(▼|▽)/)) part === '▼' || part === '▽' ? mk('b', 'tri', b) : b.append(part); Sfx.pochi(); clearTimeout(balT); if (ms) balT = setTimeout(hideBal, ms); }
+function say1(t, ms = 0, boss) { hideBal(); if (TEST) return; const b = mk('div', boss ? 'px boss' : 'paper', boss ? stageEl : $('#wa')); b.id = 'bal'; put(b, t); Sfx.pochi(); clearTimeout(balT); if (ms) balT = setTimeout(hideBal, ms); }
 function hideBal() { clearTimeout(balT); $('#bal')?.remove(); }
 
 /* ---- 赤ペン（プレイヤーの手の線）---- */
