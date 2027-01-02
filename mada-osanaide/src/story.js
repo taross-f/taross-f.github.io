@@ -32,7 +32,7 @@ async function pochiIntro() {
   await rewindFx(['せかいは おしまいに なった。', `${S.name}は ちからつきた……`, `オシマイの こうげき！\n${S.name}に ９９９９の ダメージ！`, `${S.name}の こうげき！\nオシマイに ８６の ダメージ！`, 'まおう オシマイが\nあらわれた！', 'しろの とびらが ひらいた。', 'レベルが ４２に あがった！', 'もりを ぬけた。', 'むらを でた。', 'ものがたりが はじまる。']);
   const k = S; S = fresh(); Object.assign(S, { name: k.name, presses: k.presses, swaps: k.swaps, found: k.found, time: k.time, pages: k.pages }); buildPocket();
   if (!TEST) { Sfx.flip(); await tween(150, u => win.style.transform = `perspective(700px) rotateX(${u * 90}deg)`, t => t * t); }
-  game.classList.remove('classic', 'alone', 'awake'); area('meadow'); sheet.replaceChildren(); fit(); S.scene = 'tutorial'; safe = null; save(); if (!TEST) { await tween(260, u => win.style.transform = `perspective(700px) rotateX(${(1 - u) * -90}deg)`, back); win.style.transform = ''; }
+  game.classList.remove('classic', 'alone', 'awake'); area('meadow'); sheet.replaceChildren(); fit(); S.scene = 'tutorial'; safe = null; reach('tutorial'); save(); if (!TEST) { await tween(260, u => win.style.transform = `perspective(700px) rotateX(${(1 - u) * -90}deg)`, back); win.style.transform = ''; }
 }
 
 /* ---- 1. もじもじ ---- */
@@ -62,7 +62,7 @@ async function tutorial() {
 const mapPuff = (x, y, n = 22, c = ['#fffefa', '#ffe14a', '#c9aef7']) => { Sfx.poof(); puff(x * 16 + 8 - Mp.cx, y * 16 + 4 - Mp.cy, n, c, { v: 1.5, g: 0, l: 30 }); };
 const gateOpen = () => S.f.gate || S.f.pop === 0;
 async function village() {
-  S.scene = 'village'; save(); const D = villageDef(), O = D.objs, f = S.f; const solid0 = D.solid; D.solid = (x, y) => (y === 1 && (x === 6 || x === 7)) ? !gateOpen() : solid0(x, y);
+  S.scene = 'village'; reach('village'); save(); const D = villageDef(), O = D.objs, f = S.f; const solid0 = D.solid; D.solid = (x, y) => (y === 1 && (x === 6 || x === 7)) ? !gateOpen() : solid0(x, y);
   const zz = id => f.asleep === id, zzz = async id => { await say(`${nameOf(id)}は\nぐっすり ねむっている。`); };
   const N = {
     osa: { x: 3, y: 6, im: osaSprite, talk: talkOsa }, hana: { x: 2, y: 9, im: SP.hana, talk: talkHana }, baba: { x: 9, y: 11, im: SP.baba, talk: talkBaba }, shop: { x: 10, y: 5, im: SP.shop, talk: talkShop }, mon: { x: 5, y: 2, im: SP.mon, talk: talkMon },
@@ -139,7 +139,7 @@ async function faint(was, at) {
 
 /* ---- 3. 夕ぐれの野道 ---- */
 async function field() {
-  S.scene = 'field'; save(); area('field'); const D = fieldDef(), f = S.f; f.castleR ??= -300; D.castle = f.castleR; f.signs ||= {};
+  S.scene = 'field'; reach('field'); save(); area('field'); const D = fieldDef(), f = S.f; f.castleR ??= -300; D.castle = f.castleR; f.signs ||= {};
   const gh = { id: 'botsu', x: 6, y: 6, ox: 8, im: SP.botsuS, bob: 1, gone: !!f.botsu, sh: 1 }; D.objs.push(gh);
   for (let k = 0; k < 24; k++) { const y = -k * 50; const o = { id: 'sign' + k, x: 5, y, im: SP.sign, verb: 'よむ', tip: 4, k, talk: () => readSign(o) }; Object.defineProperty(o, 'gone', { get: () => y <= D.castle + 1 }); D.objs.push(o); }
   D.watch = (x, y) => { if (!f.botsu && y <= 8) return { type: 'botsu' }; if (!f.botsu) return null; const k = Math.floor((1 - y) / 50); if (y <= 1 && !f.signs[k] && -k * 50 > D.castle + 1 && Math.abs(-k * 50 - y) <= 1) return { type: 'sign', o: D.objs.find(o => o.k === k) }; if (y <= D.castle + 1) return { type: 'castle' }; return null; };
@@ -195,7 +195,7 @@ async function shimeBattle() {
 }
 /* ---- 5. 城 ---- */
 async function hall() {
-  S.scene = 'hall'; S.battle = false; F = null; save(); area('hall'); const D = hallDef(), f = S.f; let read = f.read;
+  S.scene = 'hall'; S.battle = false; F = null; reach('castle'); save(); area('hall'); const D = hallDef(), f = S.f; let read = f.read;
   const readBook = async () => { S.hp = maxHp(); S.inkMax = 4; upd(); Sfx.bell(); await say('『たびのきろく』に\nここまでの ことを\nかきとめた。'); save(); if (!read) await say('ポチ「ボスの まえの\nセーブポイントだね。」'); read = f.read = 1; };
   D.objs.push({ id: 'book', x: 5, y: 8, im: SP.book, verb: 'よむ', talk: readBook, sh: 1, tip: 6 }, { id: 'king', x: 4, y: 1, im: SP.oshiM, pass: true, oy: 8, sh: 0 });
   enterMap(D, 4, 10, 'u'); showPocket(true); upd(); fit(); play('hall'); await coverOut(600); if (!f.hin) { f.hin = 1; Pochi.mood = 'worry'; await say('ポチ「……ここだ。\nさっき きみが、 ▼を\nおした ばしょ。」'); Pochi.mood = 'ok'; }
@@ -204,7 +204,7 @@ async function hall() {
 }
 /* ---- 6. オシマイ ---- */
 async function finalBattle() {
-  S.scene = 'boss'; save(); showPocket(true); S.hp = maxHp(); const f = S.f;
+  S.scene = 'boss'; reach('boss'); save(); showPocket(true); S.hp = maxHp(); const f = S.f;
   const V = {
     hit: () => act(ATK, { A: 'oshi', B: 'hero', N: half(9999), E: 'dmg' }, { onReady: () => { if (!f.t1) { f.t1 = 1; later(300, () => say1('あの ときの ９９９９……！\nでも、 いまの きみなら。')); } } }),
     close: async () => { if (!TEST) bg(tween(900, u => B.dark = Math.sin(u * Math.PI) * .5)); await act('ページが とじていく……\n{B}に {N}の {E}！', { B: 'hero', N: half(9999), E: 'dmg' }, { still: true, onReady: hs => { if (!f.t2) { f.t2 = 1; later(500, () => { say1('こんどは てきの なまえが\nない！ ポケットの ことばを\nつかって！'); want(Pk.name, Pk.num, Pk.eff); }); } } }); },
@@ -304,7 +304,7 @@ async function lastPage() {
   }
 }
 async function finale(id, author) {
-  found(id); if (!S.falls && S.f.vin) found('mukizu'); S.f.end = id; area('dawn'); if (!TEST) St.mode = 'map'; epiMap(id === 'owari'); upd(); fit(); play('end'); await coverOut(1300);
+  save(); once('clear', 'game_clear', { ending: id, play_seconds: Math.round(S.time / 1000), falls: S.falls }); save(); found(id); if (!S.falls && S.f.vin) found('mukizu'); S.f.end = id; area('dawn'); if (!TEST) St.mode = 'map'; epiMap(id === 'owari'); upd(); fit(); play('end'); await coverOut(1300);
   if (id === 'owari') { await lines('オシマイ「……わたしも\nものがたりの つづきに\nいて いいのか。」', 'オシマイ「いつも さいごに\nひとことだけ。 みんな\nそこで ほんを とじた。」', 'ハナ「ねえ、 その わっか\nくぐっても いい？」'); await say('オシマイ「…………\nすきに しろ。」'); await say('オシマイ「さいごの ひにも、\nつぎの ひが あるのだな。\n……わるくない。」'); }
   else { await lines(`おしまいは いま\n${S.name}の ポケットで\nくらしている。`, 'おしまい「……せまい。」', 'おしまい「だが、 つづきが\nみられるなら いい。」'); }
   await farewell(author);

@@ -57,4 +57,14 @@ npm run build   # ../apps/mada-osanaide/ に書き出す
 
 公開先は https://blog.taross-f.dev/apps/mada-osanaide/ 。成果物は手で編集しない。`public/` の画像(OGP・アイコン)はビルド時にコピーされる。
 
-計測は GA4(`G-HHQ0669BP8`)のページビューだけで、ゲーム内イベントは送っていない。
+## アナリティクス(GA4)
+
+`src/page.html` で gtag.js(`G-HHQ0669BP8`)を読み込み、`src/main.js` の `track` からイベントを送る。`window.gtag` が無い環境では何もしない。**入力された名前は送らない。**
+
+- `game_start` — 名前を決めて「これで はじめる」を押した(「つづきから」では送らない)
+- `stage_reach` — その場面に初めて着いた(`stage`=tutorial/village/field/castle/boss)
+- `game_clear` — 最後のページで結末が決まった(`ending`=owari「つづく ものがたり」/pocket「ポケットの おしまい」、`play_seconds`、`falls`=倒れた回数)
+
+`stage_reach` と `game_clear` は1回の冒険につき1度だけ。送ったものを `S.sent` に入れてセーブするので、続きから遊んでも巻き戻しても重複しない。2周目以降に最初の戦闘で勝つと、`stage_reach` なしで `game_clear` だけが届く。
+
+GA のレポートで内訳を見るには、イベントスコープのカスタムディメンション(`stage`、`ending`)とカスタム指標(`play_seconds`、`falls`)の登録が要る。

@@ -3,7 +3,7 @@
    文のとおりに世界が動く。だれに(name) いくつ(num) なに(eff) を解釈するだけで、
    個別の「正解」は持たない（ボスの一部の演出をのぞく）
    ============================================================ */
-const fresh = () => ({ v: 1, name: 'ユウ', lv: 1, exp: 0, hp: 20, gold: 0, wpn: 0, ink: 3, inkMax: 3, battle: false, pocket: { name: 'dareka', num: 0, eff: 'any' }, found: [], follow: false, scene: '', time: 0, presses: 0, swaps: 0, falls: 0, pages: 0, hollow: false, f: { age: 82, flowers: 1, pop: 5, gate: false, chest: false, sleepy: '', oshiHp: 30000, castle: 300, far: {}, talked: {} } });
+const fresh = () => ({ v: 1, name: 'ユウ', lv: 1, exp: 0, hp: 20, gold: 0, wpn: 0, ink: 3, inkMax: 3, battle: false, pocket: { name: 'dareka', num: 0, eff: 'any' }, found: [], sent: [], follow: false, scene: '', time: 0, presses: 0, swaps: 0, falls: 0, pages: 0, hollow: false, f: { age: 82, flowers: 1, pop: 5, gate: false, chest: false, sleepy: '', oshiHp: 30000, castle: 300, far: {}, talked: {} } });
 let S = fresh();
 /* 乱数はシード固定可（検証用） */
 let seed = (window.__TEST__?.seed ?? Date.now()) >>> 0 || 1; const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
